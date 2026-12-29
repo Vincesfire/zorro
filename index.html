@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zorro — La Piste de l'Ouest 3D (Sculpté, Saut &amp; Chute)</title>
+  <title>Zorro — La Piste de l'Ouest 3D (Tonneaux, Rivières, Carottes &amp; Fouet)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -116,6 +116,11 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
     #speed-card {
       background: rgba(28, 25, 23, 0.88);
       color: #fbbf24;
@@ -150,23 +155,30 @@
       font-weight: 600;
       transition: opacity 0.5s ease;
     }
-    #jump-btn {
+    #whip-btn, #jump-btn {
       pointer-events: auto;
-      background: linear-gradient(135deg, #d97706, #ea580c);
       color: #ffffff;
       border: 3px solid #fef08a;
       border-radius: 999px;
-      padding: 14px 24px;
-      font-size: 16px;
+      padding: 13px 20px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      box-shadow: 0 6px 0 #7c2d12, 0 10px 24px rgba(217, 119, 6, 0.45);
       cursor: pointer;
     }
+    #whip-btn {
+      background: linear-gradient(135deg, #991b1b, #78350f);
+      box-shadow: 0 6px 0 #450a0a, 0 10px 24px rgba(153, 27, 27, 0.45);
+    }
+    #jump-btn {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      box-shadow: 0 6px 0 #7c2d12, 0 10px 24px rgba(217, 119, 6, 0.45);
+    }
+    #whip-btn:active, #whip-btn.active,
     #jump-btn:active, #jump-btn.jumping {
       transform: translateY(3px) scale(0.97);
-      box-shadow: 0 3px 0 #7c2d12;
+      box-shadow: 0 3px 0 #450a0a;
     }
 
     .overlay {
@@ -183,7 +195,7 @@
       display: none;
     }
     .panel {
-      max-width: 490px;
+      max-width: 520px;
       width: 100%;
       background: #fffbeb;
       border: 4px solid #9a3412;
@@ -379,9 +391,12 @@
         <button id="perf-pill" class="pill-btn" type="button" title="Cliquer pour cycler le profil graphique">AUTO · Équilibré</button>
       </div>
       <div class="hud-hint" id="live-hint">
-        <b>Espace / ↑ / Clic</b> : Sauter par-dessus les tonneaux (<b>+50 pts</b>) !
+        <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les gardes (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
       </div>
-      <button id="jump-btn" type="button">🐎 SAUT</button>
+      <div class="action-buttons">
+        <button id="whip-btn" type="button">⚡ FOUET</button>
+        <button id="jump-btn" type="button">🐎 SAUT</button>
+      </div>
     </div>
   </div>
 
@@ -391,7 +406,7 @@
       <div class="badge">Canyon de Californie · Western</div>
       <h1>ZORRO — LA PISTE DE L'OUEST</h1>
       <p class="subtitle">
-        Galope sur ton cheval noir sculpté à travers le canyon, suis la <b>piste pointillée</b>, ramasse les <b>pièces d'or</b>, <b>saute par-dessus les tonneaux</b> (+50 pts) et déclenche les <b>feux d'artifice tous les 500 pts</b> !
+        Saute par-dessus les <b>groupes de tonneaux</b>, les <b>trous</b> et les <b>rivières</b>, ramasse les <b>pièces</b> et <b>carottes (+80 pts)</b>, et <b>fouette les gardes</b> sur les côtés pour laisser ton <b>Z (+120 pts)</b> !
       </p>
 
       <div class="diff-section">
@@ -424,11 +439,11 @@
       <div class="controls-grid">
         <div class="ctrl-box">
           <strong>Clavier (PC)</strong>
-          <span><b>← → / Q D</b> : Gauche / Droite<br><b>Espace / ↑ / Z / Clic</b> : Sauter les tonneaux</span>
+          <span><b>← → / Q D</b> : Gauche / Droite<br><b>Espace / ↑ / Z</b> : Sauter<br><b>E / X</b> : Coup de fouet</span>
         </div>
         <div class="ctrl-box">
           <strong>Smartphone</strong>
-          <span><b>Glisser</b> : Diriger le cheval<br><b>Bouton 🐎 SAUT</b> : Sauter par-dessus</span>
+          <span><b>Glisser</b> : Diriger le cheval<br><b>🐎 SAUT</b> : Tonneaux, trous &amp; rivières<br><b>⚡ FOUET</b> : Gardes sur les côtés</span>
         </div>
       </div>
       <button class="btn-primary" id="start-btn">En selle !</button>
@@ -438,9 +453,9 @@
   <!-- Écran de fin de partie -->
   <div class="overlay hidden" id="gameover-overlay">
     <div class="panel">
-      <div class="badge" style="background:#fee2e2;color:#b91c1c;">Collision !</div>
-      <h1>CHUTE DE CHEVAL</h1>
-      <p class="subtitle">Zorro a été éjecté de sa selle après avoir percuté un tonneau !</p>
+      <div class="badge" style="background:#fee2e2;color:#b91c1c;" id="gameover-badge">Collision !</div>
+      <h1 id="gameover-title">CHUTE DE CHEVAL</h1>
+      <p class="subtitle" id="gameover-desc">Zorro a été éjecté de sa selle après avoir percuté un obstacle !</p>
       <div class="score-summary">
         <div>
           <span>Points</span>
@@ -470,30 +485,34 @@
         recrue: {
           key: 'recrue', label: 'Recrue',
           baseSpeed: 20, maxSpeed: 30, speedRamp: 0.006,
-          barrelChance: 0.36, spawnSpacingMin: 24, spawnSpacingRand: 10,
+          barrelChance: 0.42, pitChance: 0.16, guardChance: 0.42,
+          spawnSpacingMin: 25, spawnSpacingRand: 10,
           pathAmpX: 3.0, scoreMult: 1.0,
-          desc: 'Galop tranquille : vitesse modérée et tonneaux bien espacés.'
+          desc: 'Galop tranquille : vitesse modérée et obstacles espacés.'
         },
         pilote: {
           key: 'pilote', label: 'Pilote',
           baseSpeed: 26, maxSpeed: 40, speedRamp: 0.009,
-          barrelChance: 0.6, spawnSpacingMin: 20, spawnSpacingRand: 8,
+          barrelChance: 0.62, pitChance: 0.24, guardChance: 0.52,
+          spawnSpacingMin: 21, spawnSpacingRand: 8,
           pathAmpX: 4.0, scoreMult: 1.2,
-          desc: 'Équilibre idéal : galop soutenu et tonneaux réguliers.'
+          desc: 'Équilibre idéal : galop soutenu, tonneaux multiples et rivières.'
         },
         as: {
           key: 'as', label: 'As',
           baseSpeed: 33, maxSpeed: 50, speedRamp: 0.012,
-          barrelChance: 0.78, spawnSpacingMin: 16, spawnSpacingRand: 6,
+          barrelChance: 0.78, pitChance: 0.30, guardChance: 0.64,
+          spawnSpacingMin: 17, spawnSpacingRand: 6,
           pathAmpX: 4.8, scoreMult: 1.5,
-          desc: 'Haute voltige : galop rapide, virages larges et nombreux tonneaux.'
+          desc: 'Haute voltige : galop rapide, virages larges et nombreux pièges.'
         },
         legende: {
           key: 'legende', label: 'Légende',
           baseSpeed: 40, maxSpeed: 60, speedRamp: 0.015,
-          barrelChance: 0.92, spawnSpacingMin: 13, spawnSpacingRand: 4,
+          barrelChance: 0.90, pitChance: 0.36, guardChance: 0.75,
+          spawnSpacingMin: 14, spawnSpacingRand: 4,
           pathAmpX: 5.5, scoreMult: 2.0,
-          desc: 'Mode extrême : vitesse fulgurante, pluie de tonneaux et points doublés.'
+          desc: 'Mode extrême : vitesse fulgurante, rivières fréquentes et points doublés.'
         }
       };
       const DIFF_ORDER = ['recrue', 'pilote', 'as', 'legende'];
@@ -608,6 +627,53 @@
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
             osc.connect(gain); gain.connect(this.ctx.destination);
             osc.start(now); osc.stop(now + 0.2);
+          } catch (e) {}
+        },
+        playWhip() {
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(now); osc.stop(now + 0.15);
+          } catch (e) {}
+        },
+        playZorroHit() {
+          if (!this.ctx) return;
+          try {
+            [587.33, 880, 1174.66].forEach((freq, idx) => {
+              const now = this.ctx.currentTime + idx * 0.045;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.11, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.18);
+            });
+          } catch (e) {}
+        },
+        playCarrot() {
+          if (!this.ctx) return;
+          try {
+            [660, 990, 1320].forEach((freq, idx) => {
+              const now = this.ctx.currentTime + idx * 0.04;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.11, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(now); osc.stop(now + 0.16);
+            });
           } catch (e) {}
         },
         playJumpBonus() {
@@ -763,8 +829,16 @@
         goldTrim: new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 90, specular: 0xfef08a }),
         dashMat: new THREE.MeshBasicMaterial({ color: 0xfef3c7 }),
         coinMat: new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 85 }),
+        carrotOrange: new THREE.MeshPhongMaterial({ color: 0xf97316, shininess: 50 }),
+        carrotLeaf: new THREE.MeshLambertMaterial({ color: 0x16a34a }),
         woodBarrel: new THREE.MeshLambertMaterial({ color: 0x92400e }),
         ironBand: new THREE.MeshLambertMaterial({ color: 0x3f3f46 }),
+        pitDark: new THREE.MeshBasicMaterial({ color: 0x1c1917 }),
+        riverBlue: new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 95, specular: 0x7dd3fc, transparent: true, opacity: 0.92 }),
+        guardCoat: new THREE.MeshLambertMaterial({ color: 0x1e3a8a }),
+        guardHat: new THREE.MeshLambertMaterial({ color: 0x111827 }),
+        guardSkin: new THREE.MeshLambertMaterial({ color: 0xfdba74 }),
+        whipLeather: new THREE.MeshBasicMaterial({ color: 0xfef08a }),
         mesaRed: new THREE.MeshLambertMaterial({ color: 0x9a3412 }),
         cactusGreen: new THREE.MeshLambertMaterial({ color: 0x15803d }),
         rockBrown: new THREE.MeshLambertMaterial({ color: 0x7c2d12 }),
@@ -784,44 +858,37 @@
       GEOS.coin.rotateX(Math.PI / 2);
 
       // =========================================================================
-      // 4. PERSONNAGE ZORRO SCULPTÉ & CHEVAL NOIR (TORNADO)
+      // 4. PERSONNAGE ZORRO SCULPTÉ, CHEVAL NOIR & FOUET
       // =========================================================================
       function createHorseLeg() {
         const pivot = new THREE.Group();
         const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.54, 10), MATS.horseBlack);
         thigh.position.y = -0.25;
         pivot.add(thigh);
-
         const joint = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 10), MATS.horseBlack);
         joint.position.y = -0.52;
         pivot.add(joint);
-
         const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.085, 0.48, 10), MATS.horseBlack);
         shin.position.y = -0.76;
         pivot.add(shin);
-
         const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.14, 10), MATS.horseMane);
         hoof.position.y = -1.01;
         pivot.add(hoof);
-
         return pivot;
       }
 
       function createZorroRider() {
         const group = new THREE.Group();
 
-        // Hanches / ceinture dorée
         const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.16, 14), MATS.goldTrim);
         belt.position.set(0, 0.14, 0);
         group.add(belt);
 
-        // Torse sculpté
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.32, 0.78, 14), MATS.zorroBlack);
         torso.scale.set(1.08, 1.0, 0.76);
         torso.position.set(0, 0.54, 0);
         group.add(torso);
 
-        // Épaules arrondies
         const shoulderGeo = new THREE.SphereGeometry(0.21, 12, 12);
         const shL = new THREE.Mesh(shoulderGeo, MATS.zorroBlack);
         shL.position.set(-0.37, 0.84, 0);
@@ -830,7 +897,6 @@
         shR.position.set(0.37, 0.84, 0);
         group.add(shR);
 
-        // Bras sculptés tenant les rênes
         const armGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.58, 10);
         const armL = new THREE.Mesh(armGeo, MATS.zorroBlack);
         armL.position.set(-0.39, 0.62, -0.18);
@@ -844,7 +910,6 @@
         armR.rotation.z = 0.12;
         group.add(armR);
 
-        // Cape sculptée courbée qui flotte dans le dos
         const capeCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 0.92, 0.14),
           new THREE.Vector3(0, 0.58, 0.58),
@@ -857,13 +922,11 @@
         cape.position.set(0, -0.04, 0.06);
         group.add(cape);
 
-        // Touche cramoisie discrète sur le col
         const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16), MATS.zorroCrimson);
         collar.rotation.x = Math.PI / 2;
         collar.position.set(0, 0.94, 0.02);
         group.add(collar);
 
-        // Cou + tête sculptée
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 10), MATS.zorroBlack);
         neck.position.set(0, 1.02, 0);
         group.add(neck);
@@ -873,7 +936,6 @@
         rHead.position.set(0, 1.24, 0.02);
         group.add(rHead);
 
-        // Chapeau de Zorro (sombrero plat à large bord + ruban doré)
         const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.69, 0.065, 22), MATS.zorroBlack);
         hatBrim.position.set(0, 1.41, 0.02);
         group.add(hatBrim);
@@ -893,7 +955,6 @@
         const root = new THREE.Group();
         const horse = new THREE.Group();
 
-        // Corps musclé du cheval
         const barrel = new THREE.Mesh(new THREE.SphereGeometry(0.56, 16, 14), MATS.horseBlack);
         barrel.scale.set(0.88, 0.94, 2.05);
         barrel.position.set(0, 1.42, 0);
@@ -909,7 +970,6 @@
         croup.position.set(0, 1.5, 0.85);
         horse.add(croup);
 
-        // Encolure arquée
         const neckCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 1.62, -0.85),
           new THREE.Vector3(0, 2.06, -1.26),
@@ -919,7 +979,6 @@
         neck.scale.set(0.88, 1.0, 1.18);
         horse.add(neck);
 
-        // Crinière ondulée
         const maneCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 1.88, -0.78),
           new THREE.Vector3(0, 2.28, -1.16),
@@ -928,7 +987,6 @@
         const mane = new THREE.Mesh(new THREE.TubeGeometry(maneCurve, 10, 0.13, 8, false), MATS.horseMane);
         horse.add(mane);
 
-        // Tête profilée + museau + oreilles
         const head = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.86, 12), MATS.horseBlack);
         head.rotation.x = -Math.PI / 2 + 0.42;
         head.position.set(0, 2.34, -1.74);
@@ -944,13 +1002,11 @@
         earL.position.set(-0.14, 2.66, -1.46);
         earL.rotation.x = 0.22;
         horse.add(earL);
-
         const earR = new THREE.Mesh(earGeo, MATS.horseBlack);
         earR.position.set(0.14, 2.66, -1.46);
         earR.rotation.x = 0.22;
         horse.add(earR);
 
-        // Queue sculptée flottante
         const tailCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 1.56, 1.26),
           new THREE.Vector3(0, 1.32, 1.66),
@@ -960,7 +1016,6 @@
         tail.scale.set(0.95, 1.25, 1.0);
         horse.add(tail);
 
-        // 4 pattes articulées
         const legs = [];
         [
           [-0.31, 1.08, -0.78],
@@ -974,7 +1029,6 @@
           legs.push(leg);
         });
 
-        // Selle en cuir + couverture dorée
         const blanket = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.57, 0.74, 14, 1, true, -Math.PI * 0.65, Math.PI * 1.3), MATS.goldTrim);
         blanket.rotation.z = Math.PI / 2;
         blanket.rotation.y = Math.PI / 2;
@@ -992,8 +1046,21 @@
         rider.group.position.set(0, 1.94, 0.06);
         root.add(rider.group);
 
+        // Fouet de Zorro (gauche et droite)
+        const whipGeo = new THREE.CylinderGeometry(0.05, 0.12, 7.5, 6);
+        whipGeo.rotateZ(Math.PI / 2);
+        const whipLeft = new THREE.Mesh(whipGeo, MATS.whipLeather);
+        whipLeft.position.set(-4.2, 2.5, -0.5);
+        whipLeft.visible = false;
+        root.add(whipLeft);
+
+        const whipRight = new THREE.Mesh(whipGeo, MATS.whipLeather);
+        whipRight.position.set(4.2, 2.5, -0.5);
+        whipRight.visible = false;
+        root.add(whipRight);
+
         scene.add(root);
-        return { root, horse, legs, riderGroup: rider.group, cape: rider.cape, tail };
+        return { root, horse, legs, riderGroup: rider.group, cape: rider.cape, tail, whipLeft, whipRight };
       }
 
       const zorro = createZorroOnHorse();
@@ -1068,11 +1135,11 @@
             distX = 20 + Math.random() * 28;
           } else if (kind === 1) {
             obj = createCactus();
-            distX = 10.5 + Math.random() * 10;
+            distX = 11.5 + Math.random() * 10;
           } else {
             obj = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 + Math.random() * 1.2, 0), MATS.rockBrown);
             obj.position.y = 0.5;
-            distX = 9.5 + Math.random() * 14;
+            distX = 11.5 + Math.random() * 13;
           }
           obj.position.x = side * distX;
           obj.position.z = -i * (185 / count);
@@ -1083,12 +1150,15 @@
       rebuildDecor(initProfile.decorCount);
 
       // =========================================================================
-      // 6. TONNEAUX, PIÈCES, CHECKPOINTS & FEUX D'ARTIFICE
+      // 6. TONNEAUX MULTIPLES, TROUS/RIVIÈRES, CAROTTES, GARDES & "Z" DE ZORRO
       // =========================================================================
       const coins = [];
       const barrels = [];
+      const pits = [];
+      const guards = [];
+      const zorroMarks = [];
       const checkpoints = [];
-      let nextSpawnZ = -22;
+      let nextSpawnZ = -26;
       let nextCheckpointScore = 500;
 
       function createBarrelMesh() {
@@ -1102,6 +1172,79 @@
         const bandBot = new THREE.Mesh(GEOS.barrelBand, MATS.ironBand);
         bandBot.position.y = 0.36;
         g.add(bandBot);
+        return g;
+      }
+
+      function createCarrotMesh() {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.45, 8), MATS.carrotOrange);
+        body.rotation.x = Math.PI;
+        body.position.y = 0.1;
+        g.add(body);
+        const leaf1 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 5), MATS.carrotLeaf);
+        leaf1.position.set(-0.12, 0.98, 0);
+        leaf1.rotation.z = 0.25;
+        g.add(leaf1);
+        const leaf2 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 5), MATS.carrotLeaf);
+        leaf2.position.set(0.12, 0.98, 0);
+        leaf2.rotation.z = -0.25;
+        g.add(leaf2);
+        return g;
+      }
+
+      function createPitMesh(isRiver, lengthZ) {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(
+          new THREE.PlaneGeometry(18.5, lengthZ),
+          isRiver ? MATS.riverBlue : MATS.pitDark
+        );
+        base.rotation.x = -Math.PI / 2;
+        base.position.y = 0.04;
+        g.add(base);
+
+        const rimGeo = new THREE.BoxGeometry(18.5, 0.14, 0.45);
+        const rimFront = new THREE.Mesh(rimGeo, MATS.rockBrown);
+        rimFront.position.set(0, 0.08, lengthZ / 2);
+        g.add(rimFront);
+        const rimBack = new THREE.Mesh(rimGeo, MATS.rockBrown);
+        rimBack.position.set(0, 0.08, -lengthZ / 2);
+        g.add(rimBack);
+        return g;
+      }
+
+      function createGuardMesh() {
+        const g = new THREE.Group();
+        const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.35, 10), MATS.guardCoat);
+        coat.position.y = 0.85;
+        g.add(coat);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), MATS.guardSkin);
+        head.position.y = 1.72;
+        g.add(head);
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.09, 12), MATS.guardHat);
+        hat.position.y = 1.96;
+        g.add(hat);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.24, 10), MATS.guardHat);
+        crown.position.y = 2.1;
+        g.add(crown);
+        return g;
+      }
+
+      function createZorroMarkMesh() {
+        const g = new THREE.Group();
+        const barGeo = new THREE.BoxGeometry(0.24, 0.24, 1.95);
+        const top = new THREE.Mesh(barGeo, MATS.goldTrim);
+        top.position.set(0, 0.8, 0);
+        top.rotation.y = Math.PI / 2;
+        g.add(top);
+
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 2.35), MATS.goldTrim);
+        diag.rotation.y = 0.72;
+        g.add(diag);
+
+        const bot = new THREE.Mesh(barGeo, MATS.goldTrim);
+        bot.position.set(0, -0.8, 0);
+        bot.rotation.y = Math.PI / 2;
+        g.add(bot);
         return g;
       }
 
@@ -1129,23 +1272,57 @@
         const d = DIFFICULTIES[currentDiffKey];
         const cx = getPathCenterX(z);
 
-        if (Math.random() < 0.75) {
+        // Pièces d'or ou carottes bonus (28% de chance d'une rangée de carottes)
+        if (Math.random() < 0.78) {
+          const isCarrotPack = Math.random() < 0.28;
           const offset = (Math.random() - 0.5) * 3.0;
-          for (let i = 0; i < 4; i++) {
+          const count = isCarrotPack ? 3 : 4;
+          for (let i = 0; i < count; i++) {
             const cz = z - i * 3.6;
-            const m = new THREE.Mesh(GEOS.coin, MATS.coinMat);
+            const m = isCarrotPack ? createCarrotMesh() : new THREE.Mesh(GEOS.coin, MATS.coinMat);
             m.position.set(getPathCenterX(cz) + offset, 1.35, cz);
             scene.add(m);
-            coins.push({ mesh: m, z: cz, collected: false });
+            coins.push({ mesh: m, z: cz, collected: false, isCarrot: isCarrotPack });
           }
         }
 
-        if (Math.abs(z) > 35 && Math.random() < d.barrelChance) {
-          const bx = cx + (Math.random() - 0.5) * 4.5;
-          const b = createBarrelMesh();
-          b.position.set(bx, 0, z - 6);
-          scene.add(b);
-          barrels.push({ mesh: b, z: z - 6, hit: false, cleared: false });
+        // Obstacles : trous/rivières OU groupes de plusieurs tonneaux
+        if (Math.abs(z) > 42) {
+          const roll = Math.random();
+          if (roll < d.pitChance) {
+            const isRiver = Math.random() < 0.55;
+            const len = 5.4;
+            const pitMesh = createPitMesh(isRiver, len);
+            pitMesh.position.set(cx, 0, z - 6);
+            scene.add(pitMesh);
+            pits.push({ mesh: pitMesh, z: z - 6, halfLen: len * 0.46, isRiver, triggered: false, cleared: false });
+          } else if (roll < d.pitChance + d.barrelChance) {
+            const pattern = Math.floor(Math.random() * 3);
+            const offsets = pattern === 0
+              ? [-1.6, 0.2]
+              : pattern === 1
+                ? [-1.8, 0, 1.8]
+                : [-1.2, 1.2];
+            offsets.forEach((off, idx) => {
+              const bz = z - 6 - (pattern === 2 ? idx * 2.2 : 0);
+              const bx = getPathCenterX(bz) + off;
+              const b = createBarrelMesh();
+              b.position.set(bx, 0, bz);
+              scene.add(b);
+              barrels.push({ mesh: b, z: bz, hit: false, cleared: false });
+            });
+          }
+        }
+
+        // Gardes sur les côtés de la piste (bonus au fouet)
+        if (Math.abs(z) > 30 && Math.random() < d.guardChance) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          const gz = z - 3;
+          const gx = getPathCenterX(gz) + side * 7.4;
+          const gm = createGuardMesh();
+          gm.position.set(gx, 0, gz);
+          scene.add(gm);
+          guards.push({ mesh: gm, x: gx, z: gz, side, whipped: false });
         }
       }
 
@@ -1153,6 +1330,7 @@
       const fwMats = FW_COLORS.map(c => new THREE.MeshBasicMaterial({ color: c }));
       const partMatGold = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const partMatWood = new THREE.MeshBasicMaterial({ color: 0xb45309 });
+      const partMatCarrot = new THREE.MeshBasicMaterial({ color: 0xf97316 });
 
       const particlePool = [];
       function rebuildParticlePool(size) {
@@ -1182,6 +1360,14 @@
               p.vz = (Math.random() - 0.5) * 12;
               p.life = p.maxLife = 0.55;
               p.gravity = 18;
+            } else if (mode === 'carrot') {
+              p.mesh.material = partMatCarrot;
+              p.mesh.scale.setScalar(1.1);
+              p.vx = (Math.random() - 0.5) * 9;
+              p.vy = 2 + Math.random() * 6;
+              p.vz = (Math.random() - 0.5) * 9;
+              p.life = p.maxLife = 0.45;
+              p.gravity = 9;
             } else if (mode === 'firework') {
               p.mesh.material = matOverride || fwMats[spawned % fwMats.length];
               p.mesh.scale.setScalar(1.35);
@@ -1285,10 +1471,10 @@
       });
 
       // =========================================================================
-      // 8. LOGIQUE DE JEU, SAUT, CHUTE DE CHEVAL, CHECKPOINTS & FEUX D'ARTIFICE
+      // 8. LOGIQUE DE JEU, SAUT, FOUET, CHUTE, CHECKPOINTS & FEUX D'ARTIFICE
       // =========================================================================
-      const JUMP_VELOCITY = 14.5;
-      const GRAVITY = 34.0;
+      const JUMP_VELOCITY = 15.6;
+      const GRAVITY = 33.5;
 
       const game = {
         running: false,
@@ -1300,6 +1486,8 @@
         fallY: 1.94,
         fallXOffset: 0,
         fallLandedDust: false,
+        whipTimer: 0,
+        whipCooldown: 0,
         coins: 0, combo: 1, comboTimer: 0,
         pos: new THREE.Vector3(0, 0, 0),
         velX: 0,
@@ -1317,8 +1505,30 @@
           game.velY = JUMP_VELOCITY;
           Sound.playJump();
           spawnDust(new THREE.Vector3(game.pos.x, 0.25, game.pos.z + 0.6));
-          spawnDust(new THREE.Vector3(game.pos.x - 0.5, 0.2, game.pos.z + 0.9));
-          spawnDust(new THREE.Vector3(game.pos.x + 0.5, 0.2, game.pos.z + 0.9));
+        }
+      }
+
+      function triggerWhip() {
+        if (!game.running || game.falling || game.over) return;
+        if (game.whipCooldown > 0) return;
+        game.whipTimer = 0.24;
+        game.whipCooldown = 0.34;
+        Sound.playWhip();
+
+        const d = DIFFICULTIES[currentDiffKey];
+        for (let i = guards.length - 1; i >= 0; i--) {
+          const g = guards[i];
+          if (!g.whipped && Math.abs(g.z - game.pos.z) < 8.5) {
+            g.whipped = true;
+            g.mesh.visible = false;
+            const mark = createZorroMarkMesh();
+            mark.position.set(g.x, 2.2, g.z);
+            scene.add(mark);
+            zorroMarks.push({ mesh: mark, z: g.z, life: 1.4 });
+            spawnParticles(new THREE.Vector3(g.x, 1.8, g.z), 12, 'coin');
+            addPoints(120 * d.scoreMult);
+            Sound.playZorroHit();
+          }
         }
       }
 
@@ -1330,27 +1540,32 @@
           Sound.init();
           triggerJump();
         }
+        if (e.code === 'KeyE' || e.code === 'KeyX') {
+          Sound.init();
+          triggerWhip();
+        }
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-      canvas.addEventListener('mousedown', (e) => {
-        if (e.button === 0 && game.running && !game.falling && !game.over) {
-          Sound.init();
-          triggerJump();
-        }
-      });
-
       const jumpBtn = document.getElementById('jump-btn');
       const handleJumpBtn = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        Sound.init();
-        triggerJump();
+        e.preventDefault(); e.stopPropagation();
+        Sound.init(); triggerJump();
         jumpBtn.classList.add('jumping');
         setTimeout(() => jumpBtn.classList.remove('jumping'), 160);
       };
       jumpBtn.addEventListener('touchstart', handleJumpBtn, { passive: false });
       jumpBtn.addEventListener('mousedown', handleJumpBtn);
+
+      const whipBtn = document.getElementById('whip-btn');
+      const handleWhipBtn = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        Sound.init(); triggerWhip();
+        whipBtn.classList.add('active');
+        setTimeout(() => whipBtn.classList.remove('active'), 180);
+      };
+      whipBtn.addEventListener('touchstart', handleWhipBtn, { passive: false });
+      whipBtn.addEventListener('mousedown', handleWhipBtn);
 
       canvas.addEventListener('touchstart', (e) => {
         if (!game.running || game.falling || game.over) return;
@@ -1414,16 +1629,12 @@
 
       function resetGame() {
         const d = DIFFICULTIES[currentDiffKey];
-        game.running = true;
-        game.falling = false;
-        game.over = false;
-        game.fallTime = 0;
-        game.fallXOffset = 0;
-        game.fallLandedDust = false;
+        game.running = true; game.falling = false; game.over = false;
+        game.fallTime = 0; game.fallXOffset = 0; game.fallLandedDust = false;
+        game.whipTimer = 0; game.whipCooldown = 0;
         game.coins = 0; game.combo = 1; game.comboTimer = 0;
         game.pos.set(0, 0, 0); game.velX = 0; game.velY = 0; game.isJumping = false;
-        game.speed = d.baseSpeed;
-        game.shakeTimer = 0;
+        game.speed = d.baseSpeed; game.shakeTimer = 0;
         nextCheckpointScore = 500;
 
         zorro.root.visible = true;
@@ -1431,25 +1642,45 @@
         zorro.riderGroup.rotation.set(0, 0, 0);
         zorro.horse.position.set(0, 0, 0);
         zorro.horse.rotation.set(0, 0, 0);
+        zorro.whipLeft.visible = false;
+        zorro.whipRight.visible = false;
 
-        clearList(coins); clearList(barrels); clearList(checkpoints); clearList(dusts);
-        nextSpawnZ = -22;
+        clearList(coins); clearList(barrels); clearList(pits); clearList(guards);
+        clearList(zorroMarks); clearList(checkpoints); clearList(dusts);
+        nextSpawnZ = -26;
 
         hudCoins.textContent = '0'; hudDist.textContent = '0 m';
         hudCombo.classList.remove('active'); cpBanner.classList.remove('show');
         updateDashes(0);
       }
 
-      function triggerFallCrash() {
+      function triggerFallCrash(reason) {
         game.running = false;
         game.falling = true;
         game.fallTime = 0;
         game.fallDir = game.velX >= 0 ? 1 : -1;
-        game.fallVelY = 7.2;
-        game.fallY = 1.94 + game.pos.y;
+        game.fallVelY = reason === 'river' ? 2.5 : 7.2;
+        game.fallY = reason === 'river' ? 0.6 : (1.94 + game.pos.y);
         game.fallXOffset = 0.08;
         game.fallLandedDust = false;
         game.shakeTimer = 0.5;
+
+        const badge = document.getElementById('gameover-badge');
+        const title = document.getElementById('gameover-title');
+        const desc = document.getElementById('gameover-desc');
+        if (reason === 'river') {
+          badge.textContent = 'Rivière !';
+          title.textContent = 'BAIN FORCÉ';
+          desc.textContent = 'Tornado a glissé dans la rivière du canyon !';
+        } else if (reason === 'pit') {
+          badge.textContent = 'Crevasse !';
+          title.textContent = 'CHUTE DANS LE TROU';
+          desc.textContent = 'Il fallait sauter plus tôt pour franchir la crevasse !';
+        } else {
+          badge.textContent = 'Collision !';
+          title.textContent = 'CHUTE DE CHEVAL';
+          desc.textContent = 'Zorro a été éjecté de sa selle après avoir percuté un tonneau !';
+        }
 
         spawnParticles(new THREE.Vector3(game.pos.x, 1.2, game.pos.z), 20, 'wood');
         Sound.playCrash();
@@ -1480,8 +1711,6 @@
           if (!game.fallLandedDust) {
             game.fallLandedDust = true;
             spawnDust(new THREE.Vector3(game.pos.x + game.fallXOffset, 0.25, game.pos.z + 0.4));
-            spawnDust(new THREE.Vector3(game.pos.x + game.fallXOffset - 0.6, 0.2, game.pos.z));
-            spawnDust(new THREE.Vector3(game.pos.x + game.fallXOffset + 0.6, 0.2, game.pos.z));
           }
           rider.rotation.z = THREE.MathUtils.lerp(rider.rotation.z, game.fallDir * (Math.PI * 0.48), Math.min(1, dt * 14));
           rider.rotation.x = THREE.MathUtils.lerp(rider.rotation.x, -0.25, Math.min(1, dt * 10));
@@ -1512,6 +1741,18 @@
         game.velX += (ix * 14.0 - game.velX) * Math.min(1, dt * 9.0);
         game.pos.x = Math.max(-8.0, Math.min(8.0, game.pos.x + game.velX * dt));
         game.pos.z -= game.speed * dt;
+
+        if (game.whipCooldown > 0) game.whipCooldown -= dt;
+        if (game.whipTimer > 0) {
+          game.whipTimer -= dt;
+          zorro.whipLeft.visible = true;
+          zorro.whipRight.visible = true;
+          zorro.whipLeft.rotation.y = Math.sin(game.whipTimer * 28) * 0.45;
+          zorro.whipRight.rotation.y = -Math.sin(game.whipTimer * 28) * 0.45;
+        } else {
+          zorro.whipLeft.visible = false;
+          zorro.whipRight.visible = false;
+        }
 
         if (game.isJumping) {
           game.velY -= GRAVITY * dt;
@@ -1568,18 +1809,19 @@
           const c = coins[i];
           c.mesh.rotation.y = time * 3.5 + i * 0.5;
           if (!c.collected &&
-              Math.abs(c.mesh.position.z - game.pos.z) < 1.8 &&
-              Math.abs(c.mesh.position.x - game.pos.x) < 1.7 &&
-              Math.abs(c.mesh.position.y - (game.pos.y + 1.4)) < 2.2) {
+              Math.abs(c.mesh.position.z - game.pos.z) < 1.9 &&
+              Math.abs(c.mesh.position.x - game.pos.x) < 1.8 &&
+              Math.abs(c.mesh.position.y - (game.pos.y + 1.4)) < 2.3) {
             c.collected = true; c.mesh.visible = false;
-            const gained = 25 * game.combo * d.scoreMult;
-            game.combo = Math.min(8, game.combo + 1);
-            game.comboTimer = 3.0;
+            const basePts = c.isCarrot ? 80 : 25;
+            const gained = basePts * game.combo * d.scoreMult;
+            game.combo = Math.min(8, game.combo + (c.isCarrot ? 2 : 1));
+            game.comboTimer = 3.2;
             addPoints(gained);
             hudCombo.textContent = 'COMBO x' + game.combo;
             hudCombo.classList.add('active');
-            spawnParticles(c.mesh.position, 8, 'coin');
-            Sound.playCoin(game.combo);
+            spawnParticles(c.mesh.position, c.isCarrot ? 12 : 8, c.isCarrot ? 'carrot' : 'coin');
+            if (c.isCarrot) Sound.playCarrot(); else Sound.playCoin(game.combo);
           }
           if (c.z > game.pos.z + 14) { scene.remove(c.mesh); coins.splice(i, 1); }
         }
@@ -1589,7 +1831,7 @@
           const dz = Math.abs(br.mesh.position.z - game.pos.z);
           const dx = Math.abs(br.mesh.position.x - game.pos.x);
 
-          if (!br.hit && dz < 1.4 && dx < 1.15) {
+          if (!br.hit && dz < 1.45 && dx < 1.15) {
             if (game.pos.y > 1.35) {
               if (!br.cleared) {
                 br.cleared = true;
@@ -1599,11 +1841,41 @@
               }
             } else {
               br.hit = true;
-              triggerFallCrash();
+              triggerFallCrash('barrel');
               return;
             }
           }
           if (br.z > game.pos.z + 14) { scene.remove(br.mesh); barrels.splice(i, 1); }
+        }
+
+        for (let i = pits.length - 1; i >= 0; i--) {
+          const p = pits[i];
+          const dz = Math.abs(p.z - game.pos.z);
+          if (!p.triggered && dz < p.halfLen) {
+            if (game.pos.y < 0.75) {
+              p.triggered = true;
+              triggerFallCrash(p.isRiver ? 'river' : 'pit');
+              return;
+            } else if (!p.cleared) {
+              p.cleared = true;
+              addPoints(75 * d.scoreMult);
+              Sound.playJumpBonus();
+            }
+          }
+          if (p.z > game.pos.z + 18) { scene.remove(p.mesh); pits.splice(i, 1); }
+        }
+
+        for (let i = guards.length - 1; i >= 0; i--) {
+          const g = guards[i];
+          if (!g.whipped) g.mesh.rotation.y = Math.sin(time * 3 + i) * 0.25;
+          if (g.z > game.pos.z + 14) { scene.remove(g.mesh); guards.splice(i, 1); }
+        }
+
+        for (let i = zorroMarks.length - 1; i >= 0; i--) {
+          const zm = zorroMarks[i];
+          zm.life -= dt;
+          zm.mesh.position.y += dt * 1.1;
+          if (zm.life <= 0) { scene.remove(zm.mesh); zorroMarks.splice(i, 1); }
         }
 
         for (let i = checkpoints.length - 1; i >= 0; i--) {

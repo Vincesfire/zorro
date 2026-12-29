@@ -106,20 +106,27 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 10px;
+      gap: 12px;
       width: 100%;
+    }
+    .bottom-side {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+    .bottom-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
     .bottom-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-    }
-    .action-buttons {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      justify-content: center;
     }
     #speed-card {
       background: rgba(28, 25, 23, 0.88);
@@ -154,14 +161,15 @@
       font-size: 12px;
       font-weight: 600;
       transition: opacity 0.5s ease;
+      text-align: center;
     }
     #whip-btn, #jump-btn {
       pointer-events: auto;
       color: #ffffff;
       border: 3px solid #fef08a;
       border-radius: 999px;
-      padding: 13px 20px;
-      font-size: 15px;
+      padding: 15px 24px;
+      font-size: 16px;
       font-weight: 900;
       letter-spacing: 0.7px;
       text-transform: uppercase;
@@ -360,6 +368,15 @@
       font-weight: 900;
       color: #1c1917;
     }
+    @media (max-width: 680px) {
+      .hud-hint {
+        display: none;
+      }
+      #whip-btn, #jump-btn {
+        padding: 13px 18px;
+        font-size: 14px;
+      }
+    }
     @media (max-width: 520px) {
       .diff-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -385,16 +402,22 @@
     </div>
 
     <div id="hud-bottom">
-      <div class="bottom-left">
-        <div id="speed-card"><span id="speed-value">45</span> km/h</div>
-        <button id="diff-pill" class="pill-btn" type="button">Niveau · Pilote</button>
-        <button id="perf-pill" class="pill-btn" type="button" title="Cliquer pour cycler le profil graphique">AUTO · Équilibré</button>
-      </div>
-      <div class="hud-hint" id="live-hint">
-        <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les gardes (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
-      </div>
-      <div class="action-buttons">
+      <div class="bottom-side">
         <button id="whip-btn" type="button">⚡ FOUET</button>
+      </div>
+
+      <div class="bottom-center">
+        <div class="hud-hint" id="live-hint">
+          <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les gardes (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
+        </div>
+        <div class="bottom-left">
+          <div id="speed-card"><span id="speed-value">45</span> km/h</div>
+          <button id="diff-pill" class="pill-btn" type="button">Niveau · Pilote</button>
+          <button id="perf-pill" class="pill-btn" type="button" title="Cliquer pour cycler le profil graphique">AUTO · Équilibré</button>
+        </div>
+      </div>
+
+      <div class="bottom-side">
         <button id="jump-btn" type="button">🐎 SAUT</button>
       </div>
     </div>
@@ -406,7 +429,7 @@
       <div class="badge">Canyon de Californie · Western</div>
       <h1>ZORRO — LA PISTE DE L'OUEST</h1>
       <p class="subtitle">
-        Saute par-dessus les <b>groupes de tonneaux</b>, les <b>trous</b> et les <b>rivières</b>, ramasse les <b>pièces</b> et <b>carottes (+80 pts)</b>, et <b>fouette les gardes</b> sur les côtés pour laisser ton <b>Z (+120 pts)</b> !
+        Saute par-dessus les <b>larges rangées de tonneaux</b>, les <b>trous</b> et les <b>rivières</b>, ramasse les <b>pièces</b> et <b>carottes (+80 pts)</b>, et <b>fouette Garcia, Monasterio ou Gonzales</b> sur les côtés pour laisser ton <b>Z (+120 pts)</b> !
       </p>
 
       <div class="diff-section">
@@ -432,7 +455,7 @@
             <span class="diff-mult">×2.0</span>
           </button>
         </div>
-        <div class="diff-desc" id="diff-desc">Équilibre idéal : galop soutenu et tonneaux réguliers.</div>
+        <div class="diff-desc" id="diff-desc">Équilibre idéal : galop soutenu et larges barrages de tonneaux.</div>
       </div>
 
       <div class="perf-summary" id="perf-summary">Détection matérielle en cours...</div>
@@ -443,7 +466,7 @@
         </div>
         <div class="ctrl-box">
           <strong>Smartphone</strong>
-          <span><b>Glisser</b> : Diriger le cheval<br><b>🐎 SAUT</b> : Tonneaux, trous &amp; rivières<br><b>⚡ FOUET</b> : Gardes sur les côtés</span>
+          <span><b>Glisser</b> : Diriger le cheval<br><b>Appui court gauche / ⚡ FOUET</b> : Fouet<br><b>Appui court droite / 🐎 SAUT</b> : Saut</span>
         </div>
       </div>
       <button class="btn-primary" id="start-btn">En selle !</button>
@@ -485,34 +508,34 @@
         recrue: {
           key: 'recrue', label: 'Recrue',
           baseSpeed: 20, maxSpeed: 30, speedRamp: 0.006,
-          barrelChance: 0.42, pitChance: 0.16, guardChance: 0.42,
+          barrelChance: 0.50, pitChance: 0.14, guardChance: 0.44,
           spawnSpacingMin: 25, spawnSpacingRand: 10,
           pathAmpX: 3.0, scoreMult: 1.0,
-          desc: 'Galop tranquille : vitesse modérée et obstacles espacés.'
+          desc: 'Galop tranquille : vitesse modérée et barrages de tonneaux espacés.'
         },
         pilote: {
           key: 'pilote', label: 'Pilote',
           baseSpeed: 26, maxSpeed: 40, speedRamp: 0.009,
-          barrelChance: 0.62, pitChance: 0.24, guardChance: 0.52,
+          barrelChance: 0.68, pitChance: 0.22, guardChance: 0.54,
           spawnSpacingMin: 21, spawnSpacingRand: 8,
           pathAmpX: 4.0, scoreMult: 1.2,
-          desc: 'Équilibre idéal : galop soutenu, tonneaux multiples et rivières.'
+          desc: 'Équilibre idéal : galop soutenu et larges barrages de tonneaux.'
         },
         as: {
           key: 'as', label: 'As',
           baseSpeed: 33, maxSpeed: 50, speedRamp: 0.012,
-          barrelChance: 0.78, pitChance: 0.30, guardChance: 0.64,
+          barrelChance: 0.80, pitChance: 0.28, guardChance: 0.66,
           spawnSpacingMin: 17, spawnSpacingRand: 6,
           pathAmpX: 4.8, scoreMult: 1.5,
-          desc: 'Haute voltige : galop rapide, virages larges et nombreux pièges.'
+          desc: 'Haute voltige : galop rapide, virages larges et murs de tonneaux.'
         },
         legende: {
           key: 'legende', label: 'Légende',
           baseSpeed: 40, maxSpeed: 60, speedRamp: 0.015,
-          barrelChance: 0.90, pitChance: 0.36, guardChance: 0.75,
+          barrelChance: 0.92, pitChance: 0.34, guardChance: 0.76,
           spawnSpacingMin: 14, spawnSpacingRand: 4,
           pathAmpX: 5.5, scoreMult: 2.0,
-          desc: 'Mode extrême : vitesse fulgurante, rivières fréquentes et points doublés.'
+          desc: 'Mode extrême : vitesse fulgurante, tonneaux massifs et points doublés.'
         }
       };
       const DIFF_ORDER = ['recrue', 'pilote', 'as', 'legende'];
@@ -835,15 +858,10 @@
         ironBand: new THREE.MeshLambertMaterial({ color: 0x3f3f46 }),
         pitDark: new THREE.MeshBasicMaterial({ color: 0x1c1917 }),
         riverBlue: new THREE.MeshPhongMaterial({ color: 0x0284c7, shininess: 95, specular: 0x7dd3fc, transparent: true, opacity: 0.92 }),
-        guardCoat: new THREE.MeshLambertMaterial({ color: 0x1e3a8a }),
-        guardHat: new THREE.MeshLambertMaterial({ color: 0x111827 }),
-        guardSkin: new THREE.MeshLambertMaterial({ color: 0xfdba74 }),
         whipLeather: new THREE.MeshBasicMaterial({ color: 0xfef08a }),
         mesaRed: new THREE.MeshLambertMaterial({ color: 0x9a3412 }),
         cactusGreen: new THREE.MeshLambertMaterial({ color: 0x15803d }),
         rockBrown: new THREE.MeshLambertMaterial({ color: 0x7c2d12 }),
-        gateGold: new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
-        gateRed: new THREE.MeshBasicMaterial({ color: 0xea580c }),
         dust: new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55 })
       };
 
@@ -856,6 +874,133 @@
         dust: new THREE.SphereGeometry(0.35, 5, 5)
       };
       GEOS.coin.rotateX(Math.PI / 2);
+
+      // =========================================================================
+      // 3B. PORTRAITS PLATS (SPRITES) : GARCIA, MONASTERIO & GONZALES
+      // =========================================================================
+      function createGuardPortraitTexture(character) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 320;
+        const ctx = c.getContext('2d');
+
+        const cfg = {
+          garcia: {
+            title: 'GARCIA',
+            bgTop: '#fde68a', bgBot: '#d97706',
+            coat: '#1e3a8a', accent: '#facc15',
+            skin: '#f5b895', hat: '#172554',
+            mustache: '#3f2314', roundness: 1.24, stern: false
+          },
+          monasterio: {
+            title: 'MONASTERIO',
+            bgTop: '#fecaca', bgBot: '#991b1b',
+            coat: '#18181b', accent: '#dc2626',
+            skin: '#eab396', hat: '#09090b',
+            mustache: '#18181b', roundness: 0.92, stern: true
+          },
+          gonzales: {
+            title: 'GONZALES',
+            bgTop: '#fed7aa', bgBot: '#9a3412',
+            coat: '#1d4ed8', accent: '#fbbf24',
+            skin: '#e7a984', hat: '#1e293b',
+            mustache: '#451a03', roundness: 1.05, stern: false
+          }
+        }[character] || cfg_garcia;
+
+        // Fond carte western
+        const bg = ctx.createLinearGradient(0, 0, 0, c.height);
+        bg.addColorStop(0, cfg.bgTop);
+        bg.addColorStop(1, cfg.bgBot);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Bordure dorée
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+
+        // Épaules / uniforme
+        ctx.fillStyle = cfg.coat;
+        ctx.beginPath();
+        ctx.ellipse(128, 286, 94, 62, 0, Math.PI, 0);
+        ctx.fill();
+
+        // Bandoulière
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(76, 232);
+        ctx.lineTo(176, 306);
+        ctx.stroke();
+
+        // Visage
+        ctx.save();
+        ctx.translate(128, 174);
+        ctx.scale(cfg.roundness, 1);
+        ctx.fillStyle = cfg.skin;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#292524';
+        ctx.stroke();
+        ctx.restore();
+
+        // Yeux & sourcils
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.arc(106, 166, 7, 0, Math.PI * 2);
+        ctx.arc(150, 166, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = cfg.mustache;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(92, cfg.stern ? 148 : 154);
+        ctx.lineTo(120, cfg.stern ? 157 : 151);
+        ctx.moveTo(164, cfg.stern ? 148 : 154);
+        ctx.lineTo(136, cfg.stern ? 157 : 151);
+        ctx.stroke();
+
+        // Moustache
+        ctx.fillStyle = cfg.mustache;
+        ctx.beginPath();
+        ctx.ellipse(112, 198, 20, 9, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(144, 198, 20, 9, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chapeau militaire
+        ctx.fillStyle = cfg.hat;
+        ctx.beginPath();
+        ctx.ellipse(128, 126, 92, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(76, 56, 104, 70, 18);
+        ctx.fill();
+
+        // Bandeau / insigne
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(78, 110, 100, 12);
+
+        // Cartouche nom en bas
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.88)';
+        ctx.fillRect(18, 270, c.width - 36, 36);
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 22px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cfg.title, c.width / 2, 289);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+      }
+
+      const GUARD_SPRITE_MATS = ['garcia', 'monasterio', 'gonzales'].map(
+        name => new THREE.SpriteMaterial({ map: createGuardPortraitTexture(name), transparent: true })
+      );
 
       // =========================================================================
       // 4. PERSONNAGE ZORRO SCULPTÉ, CHEVAL NOIR & FOUET
@@ -1046,7 +1191,6 @@
         rider.group.position.set(0, 1.94, 0.06);
         root.add(rider.group);
 
-        // Fouet de Zorro (gauche et droite)
         const whipGeo = new THREE.CylinderGeometry(0.05, 0.12, 7.5, 6);
         whipGeo.rotateZ(Math.PI / 2);
         const whipLeft = new THREE.Mesh(whipGeo, MATS.whipLeather);
@@ -1150,14 +1294,13 @@
       rebuildDecor(initProfile.decorCount);
 
       // =========================================================================
-      // 6. TONNEAUX MULTIPLES, TROUS/RIVIÈRES, CAROTTES, GARDES & "Z" DE ZORRO
+      // 6. LARGES BARRAGES DE TONNEAUX, TROUS/RIVIÈRES, CAROTTES, GARDES & "Z"
       // =========================================================================
       const coins = [];
       const barrels = [];
       const pits = [];
       const guards = [];
       const zorroMarks = [];
-      const checkpoints = [];
       let nextSpawnZ = -26;
       let nextCheckpointScore = 500;
 
@@ -1212,21 +1355,11 @@
         return g;
       }
 
-      function createGuardMesh() {
-        const g = new THREE.Group();
-        const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.35, 10), MATS.guardCoat);
-        coat.position.y = 0.85;
-        g.add(coat);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), MATS.guardSkin);
-        head.position.y = 1.72;
-        g.add(head);
-        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.09, 12), MATS.guardHat);
-        hat.position.y = 1.96;
-        g.add(hat);
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.24, 10), MATS.guardHat);
-        crown.position.y = 2.1;
-        g.add(crown);
-        return g;
+      function createGuardSprite() {
+        const matIndex = Math.floor(Math.random() * GUARD_SPRITE_MATS.length);
+        const sprite = new THREE.Sprite(GUARD_SPRITE_MATS[matIndex]);
+        sprite.scale.set(2.4, 3.0, 1);
+        return sprite;
       }
 
       function createZorroMarkMesh() {
@@ -1248,31 +1381,10 @@
         return g;
       }
 
-      function createCheckpointGate(x, z) {
-        const g = new THREE.Group();
-        const pillarGeo = new THREE.BoxGeometry(0.55, 6.2, 0.55);
-        const pL = new THREE.Mesh(pillarGeo, MATS.woodBarrel);
-        pL.position.set(-5.8, 3.1, 0);
-        g.add(pL);
-        const pR = new THREE.Mesh(pillarGeo, MATS.woodBarrel);
-        pR.position.set(5.8, 3.1, 0);
-        g.add(pR);
-        const arch = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.75, 0.75), MATS.gateGold);
-        arch.position.set(0, 6.1, 0);
-        g.add(arch);
-        const sub = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.25, 0.8), MATS.gateRed);
-        sub.position.set(0, 5.4, 0);
-        g.add(sub);
-        g.position.set(x, 0, z);
-        scene.add(g);
-        return { mesh: g, z };
-      }
-
       function spawnSegment(z) {
         const d = DIFFICULTIES[currentDiffKey];
         const cx = getPathCenterX(z);
 
-        // Pièces d'or ou carottes bonus (28% de chance d'une rangée de carottes)
         if (Math.random() < 0.78) {
           const isCarrotPack = Math.random() < 0.28;
           const offset = (Math.random() - 0.5) * 3.0;
@@ -1286,7 +1398,6 @@
           }
         }
 
-        // Obstacles : trous/rivières OU groupes de plusieurs tonneaux
         if (Math.abs(z) > 42) {
           const roll = Math.random();
           if (roll < d.pitChance) {
@@ -1299,12 +1410,12 @@
           } else if (roll < d.pitChance + d.barrelChance) {
             const pattern = Math.floor(Math.random() * 3);
             const offsets = pattern === 0
-              ? [-1.6, 0.2]
+              ? [-3.0, -1.5, 0, 1.5, 3.0]
               : pattern === 1
-                ? [-1.8, 0, 1.8]
-                : [-1.2, 1.2];
+                ? [-2.8, -1.4, 0, 1.4, 2.8]
+                : [-2.6, -0.9, 0.9, 2.6];
             offsets.forEach((off, idx) => {
-              const bz = z - 6 - (pattern === 2 ? idx * 2.2 : 0);
+              const bz = z - 6 - (pattern === 1 ? (idx % 2) * 1.9 : 0);
               const bx = getPathCenterX(bz) + off;
               const b = createBarrelMesh();
               b.position.set(bx, 0, bz);
@@ -1314,13 +1425,12 @@
           }
         }
 
-        // Gardes sur les côtés de la piste (bonus au fouet)
         if (Math.abs(z) > 30 && Math.random() < d.guardChance) {
           const side = Math.random() < 0.5 ? -1 : 1;
           const gz = z - 3;
           const gx = getPathCenterX(gz) + side * 7.4;
-          const gm = createGuardMesh();
-          gm.position.set(gx, 0, gz);
+          const gm = createGuardSprite();
+          gm.position.set(gx, 1.5, gz);
           scene.add(gm);
           guards.push({ mesh: gm, x: gx, z: gz, side, whipped: false });
         }
@@ -1495,7 +1605,7 @@
         isJumping: false,
         speed: 26,
         shakeTimer: 0,
-        touchLastX: null, touchSteerX: 0
+        touchLastX: null, touchStartX: 0, touchStartTime: 0, touchMoved: false, touchSteerX: 0
       };
 
       function triggerJump() {
@@ -1570,16 +1680,40 @@
       canvas.addEventListener('touchstart', (e) => {
         if (!game.running || game.falling || game.over) return;
         e.preventDefault();
-        game.touchLastX = e.touches[0].clientX;
+        Sound.init();
+        const x = e.touches[0].clientX;
+        game.touchLastX = x;
+        game.touchStartX = x;
+        game.touchStartTime = performance.now();
+        game.touchMoved = false;
       }, { passive: false });
       canvas.addEventListener('touchmove', (e) => {
         if (!game.running || game.falling || game.over || game.touchLastX === null) return;
         e.preventDefault();
         const x = e.touches[0].clientX;
+        if (Math.abs(x - game.touchStartX) > 12) game.touchMoved = true;
         game.touchSteerX = Math.max(-1, Math.min(1, (x - game.touchLastX) / 14));
         game.touchLastX = x;
       }, { passive: false });
-      canvas.addEventListener('touchend', () => { game.touchLastX = null; game.touchSteerX = 0; });
+      canvas.addEventListener('touchend', (e) => {
+        if (!game.running || game.falling || game.over) {
+          game.touchLastX = null; game.touchSteerX = 0; return;
+        }
+        const elapsed = performance.now() - game.touchStartTime;
+        const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : game.touchStartX;
+        if (!game.touchMoved && elapsed < 260) {
+          if (endX < window.innerWidth * 0.5) {
+            triggerWhip();
+            whipBtn.classList.add('active');
+            setTimeout(() => whipBtn.classList.remove('active'), 180);
+          } else {
+            triggerJump();
+            jumpBtn.classList.add('jumping');
+            setTimeout(() => jumpBtn.classList.remove('jumping'), 160);
+          }
+        }
+        game.touchLastX = null; game.touchSteerX = 0;
+      });
 
       const hudCoins = document.getElementById('coins-value');
       const hudDist = document.getElementById('dist-value');
@@ -1590,9 +1724,6 @@
 
       function triggerCheckpointCelebration(milestone) {
         const p = PROFILES[currentProfileKey];
-        const gateZ = game.pos.z - 28;
-        checkpoints.push(createCheckpointGate(getPathCenterX(gateZ), gateZ));
-
         cpBanner.textContent = `🎆 CHECKPOINT ${milestone} PTS !`;
         cpBanner.classList.add('show');
         clearTimeout(bannerTimeout);
@@ -1646,7 +1777,7 @@
         zorro.whipRight.visible = false;
 
         clearList(coins); clearList(barrels); clearList(pits); clearList(guards);
-        clearList(zorroMarks); clearList(checkpoints); clearList(dusts);
+        clearList(zorroMarks); clearList(dusts);
         nextSpawnZ = -26;
 
         hudCoins.textContent = '0'; hudDist.textContent = '0 m';
@@ -1867,7 +1998,7 @@
 
         for (let i = guards.length - 1; i >= 0; i--) {
           const g = guards[i];
-          if (!g.whipped) g.mesh.rotation.y = Math.sin(time * 3 + i) * 0.25;
+          if (!g.whipped) g.mesh.position.y = 1.5 + Math.sin(time * 5 + i) * 0.14;
           if (g.z > game.pos.z + 14) { scene.remove(g.mesh); guards.splice(i, 1); }
         }
 
@@ -1876,13 +2007,6 @@
           zm.life -= dt;
           zm.mesh.position.y += dt * 1.1;
           if (zm.life <= 0) { scene.remove(zm.mesh); zorroMarks.splice(i, 1); }
-        }
-
-        for (let i = checkpoints.length - 1; i >= 0; i--) {
-          if (checkpoints[i].z > game.pos.z + 18) {
-            scene.remove(checkpoints[i].mesh);
-            checkpoints.splice(i, 1);
-          }
         }
 
         hudDist.textContent = Math.max(0, Math.floor(-game.pos.z)) + ' m';

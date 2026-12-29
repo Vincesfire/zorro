@@ -290,7 +290,7 @@
       <div class="badge">Hommage 3D · Crépuscule de Los Angeles</div>
       <h1>ZORRO — LA PISTE DU CRÉPUSCULE</h1>
       <p class="subtitle">
-        Hommage 3D stylisé aux codes visuels de la série : arcades <i>adobe</i>, clochers, cape doublée écarlate et patrouilles en uniforme. Saute les <b>tonneaux</b>, <b>crevasses</b> et <b>rivières</b>, et laisse ton <b>Z</b>.
+        Hommage 3D détaillé aux codes visuels de la série : haciendas à arches, clochers, cape plissée, selle sculptée et patrouilles en uniforme. Saute les <b>tonneaux</b>, <b>crevasses</b> et <b>rivières</b>, et laisse ton <b>Z</b>.
       </p>
       <div class="diff-section">
         <div class="diff-title"><span>Niveau de difficulté</span><span id="diff-badge-mult" style="color:#b45309;">×1.2 pts</span></div>
@@ -393,7 +393,7 @@
         crash() { this.tone(160, 34, 0.42, 'sawtooth', 0.22); }
       };
 
-      // Renderer & Ciel crépuscule de Los Angeles
+      // Renderer & Ciel crépuscule
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -411,11 +411,11 @@
 
       const scene = new THREE.Scene();
       scene.background = new THREE.CanvasTexture(skyCanvas);
-      scene.fog = new THREE.FogExp2(0xe69f67, 0.005);
+      scene.fog = new THREE.FogExp2(0xe69f67, 0.0048);
 
       const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 240);
-      scene.add(new THREE.HemisphereLight(0xfff1dc, 0x6e2b1d, 1.15));
-      const sunLight = new THREE.DirectionalLight(0xffe7c2, 1.35);
+      scene.add(new THREE.HemisphereLight(0xfff1dc, 0x6e2b1d, 1.18));
+      const sunLight = new THREE.DirectionalLight(0xffe7c2, 1.4);
       sunLight.position.set(28, 38, -26);
       scene.add(sunLight);
 
@@ -431,7 +431,7 @@
       }
       const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1a131c, side: THREE.BackSide });
 
-      function addOutlined(parent, geo, mat, scaleOutline = 1.045) {
+      function addOutlined(parent, geo, mat, scaleOutline = 1.04) {
         const mesh = new THREE.Mesh(geo, mat);
         const outline = new THREE.Mesh(geo, outlineMat);
         outline.scale.setScalar(scaleOutline);
@@ -440,24 +440,19 @@
         return mesh;
       }
 
-      function createCapsuleCompat(radius, length, parent, mat) {
-        const group = new THREE.Group();
-        const cyl = addOutlined(group, new THREE.CylinderGeometry(radius, radius, length, 10), mat, 1.045);
-        cyl.rotation.x = Math.PI / 2;
-        const capA = addOutlined(group, new THREE.SphereGeometry(radius, 10, 10), mat, 1.045);
-        capA.position.z = length * 0.5;
-        const capB = addOutlined(group, new THREE.SphereGeometry(radius, 10, 10), mat, 1.045);
-        capB.position.z = -length * 0.5;
-        parent.add(group);
-        return group;
-      }
-
+      // Sol adobe & terre battue avec texture détaillée
       const gCanvas = document.createElement('canvas');
       gCanvas.width = 512; gCanvas.height = 512;
       const gctx = gCanvas.getContext('2d');
-      gctx.fillStyle = '#cf8448'; gctx.fillRect(0, 0, 512, 512);
-      gctx.fillStyle = '#a85a2a'; gctx.fillRect(148, 0, 216, 512);
-      gctx.fillStyle = '#f3d5a5'; gctx.fillRect(140, 0, 10, 512); gctx.fillRect(362, 0, 10, 512);
+      gctx.fillStyle = '#c87b42'; gctx.fillRect(0, 0, 512, 512);
+      gctx.fillStyle = '#a4572a'; gctx.fillRect(148, 0, 216, 512);
+      for (let i = 0; i < 650; i++) {
+        const x = (i * 73) % 512;
+        const y = (i * 137) % 512;
+        gctx.fillStyle = i % 2 === 0 ? 'rgba(255,235,195,0.12)' : 'rgba(60,25,10,0.12)';
+        gctx.fillRect(x, y, 6, 2);
+      }
+      gctx.fillStyle = '#e7c28d'; gctx.fillRect(138, 0, 10, 512); gctx.fillRect(364, 0, 10, 512);
       const groundTex = new THREE.CanvasTexture(gCanvas);
       groundTex.wrapS = THREE.RepeatWrapping; groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(3, 12);
       const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(240, 280), new THREE.MeshLambertMaterial({ map: groundTex }));
@@ -465,10 +460,11 @@
       scene.add(groundMesh);
 
       const sunGroup = new THREE.Group();
-      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(11, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })));
-      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(17, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22, fog: false })));
+      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(11, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })));
+      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(17, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22, fog: false })));
       scene.add(sunGroup);
 
+      // Portraits hommage des patrouilles (avec override PNG)
       function createPatrolTexture(role) {
         const c = document.createElement('canvas');
         c.width = 256; c.height = 336;
@@ -523,9 +519,17 @@
 
       const GUARD_MATS = ['sergent', 'capitaine', 'soldat'].map(n => new THREE.SpriteMaterial({ map: createPatrolTexture(n), transparent: true }));
 
-      function createHorseLeg() {
+      // Cheval & cavalier détaillés (compatible r128)
+      function createDetailedLeg(isFront) {
         const pivot = new THREE.Group();
-        addOutlined(pivot, new THREE.CylinderGeometry(0.15, 0.10, 0.96, 10), toonMat(0x18181f), 1.07);
+        const thighMat = toonMat(0x18181f);
+        const hoofMat = toonMat(0x3f3f46);
+        const thigh = addOutlined(pivot, new THREE.CylinderGeometry(0.16, 0.12, 0.56, 10), thighMat, 1.06);
+        thigh.position.y = -0.24;
+        const cannon = addOutlined(pivot, new THREE.CylinderGeometry(0.10, 0.08, 0.46, 8), thighMat, 1.06);
+        cannon.position.set(0, -0.68, isFront ? -0.04 : 0.04);
+        const hoof = addOutlined(pivot, new THREE.CylinderGeometry(0.11, 0.13, 0.14, 8), hoofMat, 1.06);
+        hoof.position.set(0, -0.94, isFront ? -0.04 : 0.04);
         return pivot;
       }
 
@@ -534,61 +538,117 @@
         const horse = new THREE.Group();
 
         const bodyMat = toonMat(0x18181f);
+        const maneMat = toonMat(0x09090b);
         const redMat = toonMat(0xdc2626);
         const capeInnerMat = toonMat(0xb91c1c, THREE.DoubleSide);
         const capeOuterMat = toonMat(0x141418, THREE.DoubleSide);
         const goldMat = toonMat(0xfacc15);
+        const leatherMat = toonMat(0x5c2d16);
 
-        const barrel = createCapsuleCompat(0.46, 1.35, horse, bodyMat);
-        barrel.position.set(0, 1.48, 0);
+        // Poitrail, corps et croupe sculptés
+        const chest = addOutlined(horse, new THREE.SphereGeometry(0.52, 12, 12), bodyMat, 1.045);
+        chest.scale.set(0.95, 1.08, 1.25); chest.position.set(0, 1.52, -0.58);
+        const mid = addOutlined(horse, new THREE.CylinderGeometry(0.47, 0.50, 1.15, 12), bodyMat, 1.045);
+        mid.rotation.x = Math.PI / 2; mid.position.set(0, 1.50, 0.05);
+        const rump = addOutlined(horse, new THREE.SphereGeometry(0.51, 12, 12), bodyMat, 1.045);
+        rump.scale.set(0.96, 1.04, 1.15); rump.position.set(0, 1.54, 0.65);
 
-        const neck = addOutlined(horse, new THREE.CylinderGeometry(0.22, 0.36, 1.05, 10), bodyMat, 1.055);
-        neck.position.set(0, 2.08, -1.05); neck.rotation.x = 0.55;
+        // Encolure + crinière
+        const neck = addOutlined(horse, new THREE.CylinderGeometry(0.21, 0.38, 1.06, 10), bodyMat, 1.055);
+        neck.position.set(0, 2.08, -1.04); neck.rotation.x = 0.58;
+        for (let i = 0; i < 5; i++) {
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), maneMat);
+          tuft.position.set(0, 1.82 + i * 0.16, -0.82 - i * 0.14);
+          tuft.rotation.x = 0.9; horse.add(tuft);
+        }
 
-        const head = addOutlined(horse, new THREE.BoxGeometry(0.34, 0.38, 0.88), bodyMat, 1.055);
-        head.position.set(0, 2.42, -1.62); head.rotation.x = 0.32;
-
-        const tail = addOutlined(horse, new THREE.ConeGeometry(0.18, 1.15, 8), bodyMat, 1.055);
-        tail.position.set(0, 1.25, 1.52); tail.rotation.x = 0.65;
-
-        const legs = [];
-        [[-0.28, 0.95, -0.72], [0.28, 0.95, -0.72], [-0.28, 0.95, 0.72], [0.28, 0.95, 0.72]].forEach(([x, y, z]) => {
-          const leg = createHorseLeg(); leg.position.set(x, y, z); horse.add(leg); legs.push(leg);
+        // Tête, chanfrein, oreilles
+        const head = addOutlined(horse, new THREE.BoxGeometry(0.32, 0.34, 0.72), bodyMat, 1.055);
+        head.position.set(0, 2.45, -1.52); head.rotation.x = 0.42;
+        const muzzle = addOutlined(horse, new THREE.CylinderGeometry(0.14, 0.18, 0.42, 8), bodyMat, 1.055);
+        muzzle.rotation.x = Math.PI / 2 + 0.38; muzzle.position.set(0, 2.28, -1.92);
+        [-0.12, 0.12].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), maneMat);
+          ear.position.set(ex, 2.72, -1.36); ear.rotation.x = 0.25; horse.add(ear);
         });
 
-        const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.38, 1.1), goldMat);
-        blanket.position.set(0, 1.68, 0.05); horse.add(blanket);
+        // Queue en touffes
+        const tailBase = addOutlined(horse, new THREE.CylinderGeometry(0.13, 0.07, 0.75, 8), maneMat, 1.06);
+        tailBase.position.set(0, 1.48, 1.38); tailBase.rotation.x = 0.65;
+        const tailTip = addOutlined(horse, new THREE.ConeGeometry(0.22, 0.78, 8), maneMat, 1.06);
+        tailTip.position.set(0, 1.02, 1.72); tailTip.rotation.x = 0.48;
+
+        // Selle & pommeau doré
+        const blanket = addOutlined(horse, new THREE.BoxGeometry(1.06, 0.18, 1.08), goldMat, 1.04);
+        blanket.position.set(0, 1.88, 0.05);
+        const saddle = addOutlined(horse, new THREE.CylinderGeometry(0.36, 0.42, 0.32, 10), leatherMat, 1.05);
+        saddle.position.set(0, 2.02, 0.06);
+        const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), goldMat);
+        pommel.position.set(0, 2.16, -0.22); horse.add(pommel);
+
+        const legs = [];
+        [[-0.31, 1.32, -0.78, true], [0.31, 1.32, -0.78, true], [-0.31, 1.32, 0.76, false], [0.31, 1.32, 0.76, false]].forEach(([x, y, z, isFront]) => {
+          const leg = createDetailedLeg(isFront); leg.position.set(x, y, z); horse.add(leg); legs.push(leg);
+        });
         root.add(horse);
 
+        // Cavalier détaillé
         const rider = new THREE.Group();
-        rider.position.set(0, 1.98, 0.05);
+        rider.position.set(0, 2.06, 0.06);
 
-        addOutlined(rider, new THREE.CylinderGeometry(0.30, 0.25, 0.74, 12), bodyMat, 1.055).position.set(0, 0.45, 0);
-        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.29, 0.14, 12), redMat);
-        belt.position.set(0, 0.16, 0); rider.add(belt);
+        const torso = addOutlined(rider, new THREE.CylinderGeometry(0.32, 0.24, 0.76, 12), bodyMat, 1.055);
+        torso.position.set(0, 0.46, 0);
+        const shoulders = addOutlined(rider, new THREE.SphereGeometry(0.33, 12, 10), bodyMat, 1.05);
+        shoulders.scale.set(1.18, 0.55, 0.78); shoulders.position.set(0, 0.78, 0);
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.15, 12), redMat);
+        belt.position.set(0, 0.18, 0); rider.add(belt);
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.08), goldMat);
+        buckle.position.set(0, 0.18, -0.28); rider.add(buckle);
 
-        const rHead = addOutlined(rider, new THREE.SphereGeometry(0.24, 12, 12), bodyMat, 1.055);
-        rHead.position.set(0, 1.08, 0);
+        const rHead = addOutlined(rider, new THREE.SphereGeometry(0.23, 12, 12), bodyMat, 1.055);
+        rHead.position.set(0, 1.12, 0);
+        const mask = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.14), maneMat);
+        mask.position.set(0, 1.15, -0.18); rider.add(mask);
 
-        const brim = addOutlined(rider, new THREE.CylinderGeometry(0.62, 0.64, 0.06, 18), bodyMat, 1.04);
-        brim.position.set(0, 1.24, 0);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.28, 0.06, 14), goldMat);
-        band.position.set(0, 1.30, 0); rider.add(band);
-        addOutlined(rider, new THREE.CylinderGeometry(0.21, 0.27, 0.26, 14), bodyMat, 1.05).position.set(0, 1.42, 0);
+        // Chapeau à bords relevés
+        const brim = addOutlined(rider, new THREE.CylinderGeometry(0.66, 0.58, 0.07, 18), bodyMat, 1.04);
+        brim.position.set(0, 1.29, 0);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.07, 14), goldMat);
+        band.position.set(0, 1.35, 0); rider.add(band);
+        const crown = addOutlined(rider, new THREE.CylinderGeometry(0.19, 0.27, 0.28, 14), bodyMat, 1.05);
+        crown.position.set(0, 1.48, 0);
 
-        const capeGeo = new THREE.PlaneGeometry(1.45, 1.15, 8, 4);
-        capeGeo.rotateX(Math.PI / 2.6);
-        const cape = new THREE.Mesh(capeGeo, capeInnerMat); cape.position.set(0, 0.66, 0.66); rider.add(cape);
-        const capeBack = new THREE.Mesh(capeGeo, capeOuterMat); capeBack.position.set(0, 0.71, 0.71); rider.add(capeBack);
+        // Bras articulés
+        const armL = addOutlined(rider, new THREE.CylinderGeometry(0.09, 0.08, 0.56, 8), bodyMat, 1.06);
+        armL.position.set(-0.38, 0.56, -0.18); armL.rotation.set(0.65, 0, -0.2); rider.add(armL);
+        const armR = addOutlined(rider, new THREE.CylinderGeometry(0.09, 0.08, 0.56, 8), bodyMat, 1.06);
+        armR.position.set(0.38, 0.56, -0.18); armR.rotation.set(0.65, 0, 0.2); rider.add(armR);
+
+        // Cape plissée multi-segments
+        const capeGeo = new THREE.PlaneGeometry(1.62, 1.28, 12, 6);
+        capeGeo.rotateX(Math.PI / 2.65);
+        const posAttr = capeGeo.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i);
+          posAttr.setY(i, posAttr.getY(i) + Math.sin(x * 5.2) * 0.11);
+        }
+        capeGeo.computeVertexNormals();
+        const cape = new THREE.Mesh(capeGeo, capeInnerMat); cape.position.set(0, 0.72, 0.72); rider.add(cape);
+        const capeBack = new THREE.Mesh(capeGeo, capeOuterMat); capeBack.position.set(0, 0.78, 0.78); rider.add(capeBack);
 
         root.add(rider);
 
-        const whipGeo = new THREE.CylinderGeometry(0.05, 0.12, 7.6, 6); whipGeo.rotateZ(Math.PI / 2);
-        const whipLeft = new THREE.Mesh(whipGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a })); whipLeft.position.set(-4.2, 2.5, -0.5); whipLeft.visible = false; root.add(whipLeft);
-        const whipRight = new THREE.Mesh(whipGeo, new THREE.MeshBasicMaterial({ color: 0xfef08a })); whipRight.position.set(4.2, 2.5, -0.5); whipRight.visible = false; root.add(whipRight);
+        // Arc de fouet (plus réaliste qu'un cylindre)
+        const whipArcGeo = new THREE.TorusGeometry(3.6, 0.07, 8, 20, Math.PI * 0.65);
+        const whipMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const whipLeft = new THREE.Mesh(whipArcGeo, whipMat);
+        whipLeft.position.set(-2.6, 2.35, -1.2); whipLeft.rotation.set(Math.PI / 2, 0, Math.PI * 0.75); whipLeft.visible = false;
+        const whipRight = new THREE.Mesh(whipArcGeo, whipMat);
+        whipRight.position.set(2.6, 2.35, -1.2); whipRight.rotation.set(Math.PI / 2, 0, -Math.PI * 0.4); whipRight.visible = false;
+        root.add(whipLeft, whipRight);
 
         scene.add(root);
-        return { root, horse, legs, rider, cape, tail, whipLeft, whipRight };
+        return { root, horse, legs, rider, cape, armR, whipLeft, whipRight };
       }
 
       const zorro = createHeroHommage3D();
@@ -650,24 +710,50 @@
         }
       }
 
+      // Haciendas détaillées : arches, corniches, fenêtres, clocher & cloche
       const decors = [];
       const adobeMat = toonMat(0xf3dec1);
+      const trimMat = toonMat(0xfffaf0);
       const tileMat = toonMat(0xb4532a);
       const bellMat = toonMat(0xd97706);
+      const darkWoodMat = toonMat(0x451a03);
 
       function createHaciendaBlock(withTower) {
         const g = new THREE.Group();
-        const wall = addOutlined(g, new THREE.BoxGeometry(7.5, 6.2, 5.2), adobeMat, 1.03);
-        wall.position.y = 3.1;
-        const roof = addOutlined(g, new THREE.ConeGeometry(6.2, 2.8, 4), tileMat, 1.03);
-        roof.rotation.y = Math.PI / 4;
-        roof.position.y = 7.5;
+        const wall = addOutlined(g, new THREE.BoxGeometry(8.2, 5.8, 5.6), adobeMat, 1.03);
+        wall.position.y = 2.9;
+        const cornice = addOutlined(g, new THREE.BoxGeometry(8.8, 0.45, 6.2), trimMat, 1.03);
+        cornice.position.y = 5.95;
+
+        // Toit à double pente
+        const roof = addOutlined(g, new THREE.ConeGeometry(6.6, 2.7, 4), tileMat, 1.03);
+        roof.rotation.y = Math.PI / 4; roof.position.y = 7.45;
+
+        // Fenêtres sombres + encadrement
+        [-2.2, 2.2].forEach(wx => {
+          const winFrame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.75, 0.35), trimMat);
+          winFrame.position.set(wx, 3.3, 2.85); g.add(winFrame);
+          const winGlass = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 0.4), darkWoodMat);
+          winGlass.position.set(wx, 3.3, 2.88); g.add(winGlass);
+        });
+
+        // Porte cintrée
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.4, 0.4), darkWoodMat);
+        door.position.set(0, 1.2, 2.86); g.add(door);
+
         if (withTower) {
-          const tower = addOutlined(g, new THREE.BoxGeometry(2.6, 11.5, 2.6), adobeMat, 1.03);
-          tower.position.set(0, 5.75, 0);
-          const spire = addOutlined(g, new THREE.ConeGeometry(2.3, 3.2, 4), bellMat, 1.03);
-          spire.rotation.y = Math.PI / 4;
-          spire.position.set(0, 13.0, 0);
+          const tower = addOutlined(g, new THREE.BoxGeometry(3.0, 11.2, 3.0), adobeMat, 1.03);
+          tower.position.set(0, 5.6, 0);
+          const belfry = addOutlined(g, new THREE.BoxGeometry(3.4, 2.4, 3.4), trimMat, 1.03);
+          belfry.position.set(0, 11.8, 0);
+          const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 1.1, 10), bellMat);
+          bell.position.set(0, 11.7, 0); g.add(bell);
+          const spire = addOutlined(g, new THREE.ConeGeometry(2.7, 3.4, 4), tileMat, 1.03);
+          spire.rotation.y = Math.PI / 4; spire.position.set(0, 14.7, 0);
+          const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), bellMat);
+          crossV.position.set(0, 16.8, 0); g.add(crossV);
+          const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, 0.22), bellMat);
+          crossH.position.set(0, 17.0, 0); g.add(crossH);
         }
         return g;
       }
@@ -676,7 +762,7 @@
         const side = i % 2 === 0 ? -1 : 1;
         const mesh = createHaciendaBlock(i % 9 === 0);
         const z = -i * 5.0;
-        const laneOffset = side * (16.5 + (i % 4) * 3.2);
+        const laneOffset = side * (16.8 + (i % 4) * 3.2);
         mesh.position.set(laneOffset, 0, z);
         scene.add(mesh);
         decors.push({ mesh, laneOffset, z });
@@ -685,18 +771,33 @@
       const coins = [], barrels = [], pits = [], guards = [], zorroMarks = [], particles = [];
       let nextSpawnZ = -26, nextCheckpointScore = 500;
 
+      // Tonneau cerclé de fer
       function createBarrelAnime() {
         const g = new THREE.Group();
-        const body = addOutlined(g, new THREE.CylinderGeometry(0.68, 0.75, 1.55, 10), toonMat(0x92400e), 1.06);
+        const woodMat = toonMat(0x92400e);
+        const ironMat = toonMat(0x27272a);
+        const body = addOutlined(g, new THREE.CylinderGeometry(0.74, 0.68, 1.56, 12), woodMat, 1.055);
         body.position.y = 0.78;
+        [0.24, 0.78, 1.32].forEach(hy => {
+          const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.73, 0.045, 6, 14), ironMat);
+          hoop.rotation.x = Math.PI / 2; hoop.position.y = hy; g.add(hoop);
+        });
         return g;
       }
+
+      // Carotte feuillue
       function createCarrotAnime() {
         const g = new THREE.Group();
-        const body = addOutlined(g, new THREE.ConeGeometry(0.34, 1.4, 8), toonMat(0xf97316), 1.07);
+        const body = addOutlined(g, new THREE.ConeGeometry(0.34, 1.35, 9), toonMat(0xf97316), 1.06);
         body.rotation.x = Math.PI; body.position.y = 0.1;
+        const leafMat = toonMat(0x16a34a);
+        [-0.25, 0, 0.25].forEach(a => {
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.55, 5), leafMat);
+          leaf.position.set(a * 0.6, 0.96, 0); leaf.rotation.z = -a; g.add(leaf);
+        });
         return g;
       }
+
       function createGuardSprite() {
         const g = new THREE.Group();
         const idx = Math.floor(Math.random() * GUARD_MATS.length);
@@ -706,6 +807,17 @@
         return { group: g, sprite };
       }
 
+      // Marque Z en 3D (3 barres croisées)
+      function createZMark3D() {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+        const top = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.22), mat); top.position.y = 0.72;
+        const bot = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 0.22), mat); bot.position.y = -0.72;
+        const diag = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.22, 0.22), mat); diag.rotation.z = -0.68;
+        g.add(top, bot, diag);
+        return g;
+      }
+
       function spawnSegment(z) {
         const d = DIFFICULTIES[currentDiffKey];
         if (Math.random() < 0.80) {
@@ -713,7 +825,7 @@
           const off = (Math.random() - 0.5) * 2.8;
           for (let i = 0; i < (isCarrot ? 3 : 4); i++) {
             const cz = z - i * 3.6;
-            const m = isCarrot ? createCarrotAnime() : addOutlined(new THREE.Group(), new THREE.CylinderGeometry(0.65, 0.65, 0.16, 12), toonMat(0xfacc15), 1.07);
+            const m = isCarrot ? createCarrotAnime() : addOutlined(new THREE.Group(), new THREE.CylinderGeometry(0.65, 0.65, 0.16, 14), toonMat(0xfacc15), 1.06);
             if (!isCarrot) m.children[0].rotation.x = Math.PI / 2;
             m.position.set(off, 1.35, cz);
             scene.add(m);
@@ -744,14 +856,14 @@
 
       function spawnParticles(pos, count, color) {
         for (let i = 0; i < count; i++) {
-          const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), new THREE.MeshBasicMaterial({ color }));
+          const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color }));
           m.position.copy(pos); scene.add(m);
           particles.push({ mesh: m, vx: (Math.random() - 0.5) * 12, vy: 3 + Math.random() * 9, vz: (Math.random() - 0.5) * 12, life: 0.65 });
         }
       }
 
       const game = {
-        running: false, falling: false, over: false, fallTime: 0, fallDir: 1, fallVelY: 0, fallY: 1.98, fallX: 0,
+        running: false, falling: false, over: false, fallTime: 0, fallDir: 1, fallVelY: 0, fallY: 2.06, fallX: 0,
         whipTimer: 0, whipCooldown: 0, coins: 0, combo: 1, comboTimer: 0,
         pos: new THREE.Vector3(0, 0, 0), velX: 0, velY: 0, isJumping: false, speed: 27, shake: 0,
         touchLastX: null, touchStartX: 0, touchStartTime: 0, touchMoved: false, touchSteerX: 0
@@ -783,9 +895,9 @@
         for (const g of guards) {
           if (!g.whipped && Math.abs(g.z - game.pos.z) < 8.8) {
             g.whipped = true; hit = true; g.mesh.visible = false;
-            const mark = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.9, 0.28), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-            mark.position.set(g.laneOffset, 2.2, g.z); scene.add(mark);
-            zorroMarks.push({ mesh: mark, laneOffset: g.laneOffset, z: g.z, life: 1.3 });
+            const mark = createZMark3D();
+            mark.position.set(g.laneOffset, 2.3, g.z); scene.add(mark);
+            zorroMarks.push({ mesh: mark, laneOffset: g.laneOffset, z: g.z, life: 1.35 });
             spawnParticles(new THREE.Vector3(g.laneOffset, 2.0, g.z), 10, 0xfacc15);
             addPoints(120 * mult); Sound.zorro();
           }
@@ -800,7 +912,7 @@
       function triggerCrash(reason) {
         game.running = false; game.falling = true; game.fallTime = 0;
         game.fallDir = game.velX >= 0 ? 1 : -1; game.fallVelY = reason === 'river' ? 2.5 : 7.5;
-        game.fallY = 1.98 + game.pos.y; game.fallX = 0.1; game.shake = 0.5;
+        game.fallY = 2.06 + game.pos.y; game.fallX = 0.1; game.shake = 0.5;
         spawnParticles(new THREE.Vector3(game.pos.x, 1.4, game.pos.z), 18, 0xb45309);
         Sound.crash();
         const badge = document.getElementById('gameover-badge');
@@ -824,7 +936,7 @@
         game.whipTimer = 0; game.whipCooldown = 0; game.coins = 0; game.combo = 1; game.comboTimer = 0;
         game.pos.set(0, 0, 0); game.velX = 0; game.velY = 0; game.isJumping = false; game.speed = d.baseSpeed; game.shake = 0;
         nextCheckpointScore = 500;
-        zorro.rider.position.set(0, 1.98, 0.05); zorro.rider.rotation.set(0, 0, 0);
+        zorro.rider.position.set(0, 2.06, 0.06); zorro.rider.rotation.set(0, 0, 0);
         zorro.whipLeft.visible = zorro.whipRight.visible = false;
         [coins, barrels, pits, guards, zorroMarks, particles].forEach(arr => { while (arr.length) scene.remove(arr.pop().mesh); });
         nextSpawnZ = -26;
@@ -904,8 +1016,14 @@
           game.pos.z -= game.speed * dt;
 
           if (game.whipCooldown > 0) game.whipCooldown -= dt;
-          if (game.whipTimer > 0) { game.whipTimer -= dt; zorro.whipLeft.visible = zorro.whipRight.visible = true; }
-          else { zorro.whipLeft.visible = zorro.whipRight.visible = false; }
+          if (game.whipTimer > 0) {
+            game.whipTimer -= dt;
+            zorro.whipLeft.visible = zorro.whipRight.visible = true;
+            zorro.armR.rotation.x = -1.2;
+          } else {
+            zorro.whipLeft.visible = zorro.whipRight.visible = false;
+            zorro.armR.rotation.x = 0.65;
+          }
 
           if (game.isJumping) {
             game.velY -= 34 * dt; game.pos.y += game.velY * dt;
@@ -987,6 +1105,7 @@
         for (let i = particles.length - 1; i >= 0; i--) {
           const pt = particles[i]; pt.life -= dt; pt.vy -= 12 * dt;
           pt.mesh.position.x += pt.vx * dt; pt.mesh.position.y += pt.vy * dt; pt.mesh.position.z += pt.vz * dt;
+          pt.mesh.rotation.x += 5 * dt; pt.mesh.rotation.y += 4 * dt;
           if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
         }
 

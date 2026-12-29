@@ -102,6 +102,30 @@
       opacity: 1;
       transform: translate(-50%, 0) scale(1);
     }
+    #zorro-center-z {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.35) rotate(-14deg);
+      z-index: 22;
+      pointer-events: none;
+      font-size: clamp(128px, 26vw, 230px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.9;
+      color: #facc15;
+      -webkit-text-stroke: 6px #7c2d12;
+      text-shadow:
+        0 0 28px rgba(250, 204, 21, 0.85),
+        0 10px 0 #991b1b,
+        0 20px 36px rgba(28, 25, 23, 0.65);
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #zorro-center-z.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.06) rotate(4deg);
+    }
     #hud-bottom {
       display: flex;
       justify-content: space-between;
@@ -387,6 +411,7 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="checkpoint-banner">🎆 CHECKPOINT 500 PTS !</div>
+  <div id="zorro-center-z">Z</div>
 
   <div id="hud">
     <div class="hud-top">
@@ -884,7 +909,7 @@
         c.height = 320;
         const ctx = c.getContext('2d');
 
-        const cfg = {
+        const profiles = {
           garcia: {
             title: 'GARCIA',
             bgTop: '#fde68a', bgBot: '#d97706',
@@ -906,27 +931,24 @@
             skin: '#e7a984', hat: '#1e293b',
             mustache: '#451a03', roundness: 1.05, stern: false
           }
-        }[character] || cfg_garcia;
+        };
+        const cfg = profiles[character] || profiles.garcia;
 
-        // Fond carte western
         const bg = ctx.createLinearGradient(0, 0, 0, c.height);
         bg.addColorStop(0, cfg.bgTop);
         bg.addColorStop(1, cfg.bgBot);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, c.width, c.height);
 
-        // Bordure dorée
         ctx.strokeStyle = '#fef08a';
         ctx.lineWidth = 10;
         ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
 
-        // Épaules / uniforme
         ctx.fillStyle = cfg.coat;
         ctx.beginPath();
         ctx.ellipse(128, 286, 94, 62, 0, Math.PI, 0);
         ctx.fill();
 
-        // Bandoulière
         ctx.strokeStyle = cfg.accent;
         ctx.lineWidth = 12;
         ctx.beginPath();
@@ -934,7 +956,6 @@
         ctx.lineTo(176, 306);
         ctx.stroke();
 
-        // Visage
         ctx.save();
         ctx.translate(128, 174);
         ctx.scale(cfg.roundness, 1);
@@ -947,7 +968,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Yeux & sourcils
         ctx.fillStyle = '#1c1917';
         ctx.beginPath();
         ctx.arc(106, 166, 7, 0, Math.PI * 2);
@@ -964,14 +984,12 @@
         ctx.lineTo(136, cfg.stern ? 157 : 151);
         ctx.stroke();
 
-        // Moustache
         ctx.fillStyle = cfg.mustache;
         ctx.beginPath();
         ctx.ellipse(112, 198, 20, 9, -0.22, 0, Math.PI * 2);
         ctx.ellipse(144, 198, 20, 9, 0.22, 0, Math.PI * 2);
         ctx.fill();
 
-        // Chapeau militaire
         ctx.fillStyle = cfg.hat;
         ctx.beginPath();
         ctx.ellipse(128, 126, 92, 20, 0, 0, Math.PI * 2);
@@ -980,11 +998,9 @@
         ctx.roundRect(76, 56, 104, 70, 18);
         ctx.fill();
 
-        // Bandeau / insigne
         ctx.fillStyle = cfg.accent;
         ctx.fillRect(78, 110, 100, 12);
 
-        // Cartouche nom en bas
         ctx.fillStyle = 'rgba(28, 25, 23, 0.88)';
         ctx.fillRect(18, 270, c.width - 36, 36);
         ctx.fillStyle = '#fef08a';
@@ -1608,6 +1624,18 @@
         touchLastX: null, touchStartX: 0, touchStartTime: 0, touchMoved: false, touchSteerX: 0
       };
 
+      const centerZEl = document.getElementById('zorro-center-z');
+      let centerZTimeout = null;
+      function showCenterZorroMark() {
+        centerZEl.classList.remove('show');
+        void centerZEl.offsetWidth;
+        centerZEl.classList.add('show');
+        clearTimeout(centerZTimeout);
+        centerZTimeout = setTimeout(() => {
+          centerZEl.classList.remove('show');
+        }, 680);
+      }
+
       function triggerJump() {
         if (!game.running || game.falling || game.over) return;
         if (!game.isJumping) {
@@ -1626,10 +1654,12 @@
         Sound.playWhip();
 
         const d = DIFFICULTIES[currentDiffKey];
+        let hitAnyGuard = false;
         for (let i = guards.length - 1; i >= 0; i--) {
           const g = guards[i];
           if (!g.whipped && Math.abs(g.z - game.pos.z) < 8.5) {
             g.whipped = true;
+            hitAnyGuard = true;
             g.mesh.visible = false;
             const mark = createZorroMarkMesh();
             mark.position.set(g.x, 2.2, g.z);
@@ -1639,6 +1669,9 @@
             addPoints(120 * d.scoreMult);
             Sound.playZorroHit();
           }
+        }
+        if (hitAnyGuard) {
+          showCenterZorroMark();
         }
       }
 
@@ -1782,6 +1815,7 @@
 
         hudCoins.textContent = '0'; hudDist.textContent = '0 m';
         hudCombo.classList.remove('active'); cpBanner.classList.remove('show');
+        centerZEl.classList.remove('show');
         updateDashes(0);
       }
 

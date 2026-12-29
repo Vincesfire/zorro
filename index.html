@@ -306,7 +306,7 @@
         <div class="ctrl-box"><strong>Clavier (PC)</strong><span><b>← → / Q D</b> : Gauche / Droite<br><b>Espace / ↑ / Z</b> : Sauter<br><b>E / X</b> : Coup de fouet</span></div>
         <div class="ctrl-box"><strong>Smartphone</strong><span><b>Glisser</b> : Diriger le cheval<br><b>Appui gauche / ⚡</b> : Fouet<br><b>Appui droite / 🐎</b> : Saut</span></div>
       </div>
-      <button class="btn-primary" id="start-btn">En selle !</button>
+      <button class="btn-primary" id="start-btn" type="button">En selle !</button>
     </div>
   </div>
 
@@ -319,7 +319,7 @@
         <div><span>Points</span><strong id="final-coins" style="color:#b45309;">0</strong></div>
         <div><span>Distance</span><strong id="final-dist">0 m</strong></div>
       </div>
-      <button class="btn-primary" id="restart-btn">Recommencer</button>
+      <button class="btn-primary" id="restart-btn" type="button">Recommencer</button>
     </div>
   </div>
 
@@ -419,7 +419,6 @@
       sunLight.position.set(28, 38, -26);
       scene.add(sunLight);
 
-      // Rampe toon 3 paliers + contours discrets
       const rampCanvas = document.createElement('canvas');
       rampCanvas.width = 4; rampCanvas.height = 1;
       const rctx = rampCanvas.getContext('2d');
@@ -441,7 +440,18 @@
         return mesh;
       }
 
-      // Sol adobe & terre battue
+      function createCapsuleCompat(radius, length, parent, mat) {
+        const group = new THREE.Group();
+        const cyl = addOutlined(group, new THREE.CylinderGeometry(radius, radius, length, 10), mat, 1.045);
+        cyl.rotation.x = Math.PI / 2;
+        const capA = addOutlined(group, new THREE.SphereGeometry(radius, 10, 10), mat, 1.045);
+        capA.position.z = length * 0.5;
+        const capB = addOutlined(group, new THREE.SphereGeometry(radius, 10, 10), mat, 1.045);
+        capB.position.z = -length * 0.5;
+        parent.add(group);
+        return group;
+      }
+
       const gCanvas = document.createElement('canvas');
       gCanvas.width = 512; gCanvas.height = 512;
       const gctx = gCanvas.getContext('2d');
@@ -459,15 +469,14 @@
       sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(17, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22, fog: false })));
       scene.add(sunGroup);
 
-      // Portraits hommage des patrouilles (avec override PNG)
       function createPatrolTexture(role) {
         const c = document.createElement('canvas');
         c.width = 256; c.height = 336;
         const ctx = c.getContext('2d');
         const cfg = {
-          sergent:  { title: 'SERGENT',   coat: '#1e3a8a', trim: '#dc2626', skin: '#f2be9d', beard: true,  w: 1.14, stern: false },
+          sergent:   { title: 'SERGENT',   coat: '#1e3a8a', trim: '#dc2626', skin: '#f2be9d', beard: true,  w: 1.14, stern: false },
           capitaine: { title: 'CAPITAINE', coat: '#172554', trim: '#b91c1c', skin: '#e6b194', beard: true,  w: 0.96, stern: true  },
-          soldat:   { title: 'SOLDAT',    coat: '#2563eb', trim: '#ef4444', skin: '#e9b090', beard: false, w: 1.02, stern: false }
+          soldat:    { title: 'SOLDAT',    coat: '#2563eb', trim: '#ef4444', skin: '#e9b090', beard: false, w: 1.02, stern: false }
         }[role];
 
         ctx.fillStyle = cfg.coat; ctx.strokeStyle = '#1a131c'; ctx.lineWidth = 6;
@@ -530,8 +539,8 @@
         const capeOuterMat = toonMat(0x141418, THREE.DoubleSide);
         const goldMat = toonMat(0xfacc15);
 
-        const barrel = addOutlined(horse, new THREE.CapsuleGeometry(0.46, 1.35, 8, 12), bodyMat, 1.045);
-        barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.48, 0);
+        const barrel = createCapsuleCompat(0.46, 1.35, horse, bodyMat);
+        barrel.position.set(0, 1.48, 0);
 
         const neck = addOutlined(horse, new THREE.CylinderGeometry(0.22, 0.36, 1.05, 10), bodyMat, 1.055);
         neck.position.set(0, 2.08, -1.05); neck.rotation.x = 0.55;
@@ -584,7 +593,6 @@
 
       const zorro = createHeroHommage3D();
 
-      // Chargement PNG optionnel avec retour visuel
       const fileInput = document.getElementById('sprite-file-input');
       document.getElementById('sprite-pill').addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
@@ -606,16 +614,12 @@
             showToast(`${loaded} sprite(s) PNG chargé(s)`);
             URL.revokeObjectURL(url);
           };
-          img.onerror = () => {
-            showToast(`Erreur de lecture : ${file.name}`);
-            URL.revokeObjectURL(url);
-          };
+          img.onerror = () => { showToast(`Erreur de lecture : ${file.name}`); URL.revokeObjectURL(url); };
           img.src = url;
         }
         fileInput.value = '';
       });
 
-      // Courbe centrée
       function getPathCenterX(z) {
         const amp = DIFFICULTIES[currentDiffKey].pathAmpX;
         return Math.sin(z * 0.018) * amp + Math.cos(z * 0.0075) * (amp * 0.55);
@@ -646,7 +650,6 @@
         }
       }
 
-      // Décors hommage : murs adobe, tuiles terre cuite & clochers
       const decors = [];
       const adobeMat = toonMat(0xf3dec1);
       const tileMat = toonMat(0xb4532a);

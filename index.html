@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zorro — La Piste de l'Ouest 3D (Tonneaux, Rivières, Carottes &amp; Fouet)</title>
+  <title>Zorro — La Piste de l'Ouest 2.5D (Tonneaux, Rivières, Carottes &amp; Fouet)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -451,7 +451,7 @@
   <!-- Écran de démarrage -->
   <div class="overlay" id="start-overlay">
     <div class="panel">
-      <div class="badge">Canyon de Californie · Western</div>
+      <div class="badge">Canyon de Californie · 2.5D Chronicles</div>
       <h1>ZORRO — LA PISTE DE L'OUEST</h1>
       <p class="subtitle">
         Saute par-dessus les <b>larges rangées de tonneaux</b>, les <b>trous</b> et les <b>rivières</b>, ramasse les <b>pièces</b> et <b>carottes (+80 pts)</b>, et <b>fouette Garcia, Monasterio ou Gonzales</b> sur les côtés pour laisser ton <b>Z (+120 pts)</b> !
@@ -582,7 +582,7 @@
       });
 
       // =========================================================================
-      // 0B. DÉTECTION MATÉRIELLE (CPU / GPU / RAM) & PROFILS GRAPHIQUES
+      // 0B. DÉTECTION MATÉRIELLE & PROFILS GRAPHIQUES
       // =========================================================================
       const PROFILES = {
         eco: {
@@ -822,7 +822,7 @@
       skyCanvas.width = 2; skyCanvas.height = 256;
       const sctx = skyCanvas.getContext('2d');
       const grad = sctx.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0.0, '#431407');
+      grad.addColorStop(0.0, '#3b1024');
       grad.addColorStop(0.32, '#c2410c');
       grad.addColorStop(0.68, '#f59e0b');
       grad.addColorStop(1.0, '#fef3c7');
@@ -832,11 +832,11 @@
 
       const scene = new THREE.Scene();
       scene.background = skyTex;
-      scene.fog = new THREE.FogExp2(0xfdba74, 0.0062);
+      scene.fog = new THREE.FogExp2(0xfdba74, 0.0058);
 
-      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 210);
-      scene.add(new THREE.HemisphereLight(0xfef3c7, 0x92400e, 1.18));
-      const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 220);
+      scene.add(new THREE.HemisphereLight(0xfef3c7, 0x92400e, 1.2));
+      const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.38);
       sunLight.position.set(28, 42, -20);
       scene.add(sunLight);
 
@@ -856,23 +856,46 @@
       sunGroup.position.set(24, 24, -155);
       scene.add(sunGroup);
 
+      // Sol hybride 2D (texture piste Californie) sur plan 3D
+      const groundCanvas = document.createElement('canvas');
+      groundCanvas.width = 512; groundCanvas.height = 512;
+      const gctx = groundCanvas.getContext('2d');
+      gctx.fillStyle = '#d97706';
+      gctx.fillRect(0, 0, 512, 512);
+      gctx.fillStyle = '#b45309';
+      gctx.fillRect(148, 0, 216, 512);
+      gctx.fillStyle = '#f59e0b';
+      gctx.fillRect(140, 0, 10, 512);
+      gctx.fillRect(362, 0, 10, 512);
+      gctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+      for (let i = 0; i < 420; i++) {
+        const px = Math.random() * 512;
+        const py = Math.random() * 512;
+        gctx.fillRect(px, py, 3 + Math.random() * 7, 2);
+      }
+      const groundTex = new THREE.CanvasTexture(groundCanvas);
+      groundTex.wrapS = THREE.RepeatWrapping;
+      groundTex.wrapT = THREE.RepeatWrapping;
+      groundTex.repeat.set(3, 12);
+
       const groundMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(240, 280),
-        new THREE.MeshLambertMaterial({ color: 0xd97706 })
+        new THREE.MeshLambertMaterial({ map: groundTex })
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = 0;
       scene.add(groundMesh);
 
       // =========================================================================
-      // 3. MATÉRIAUX & GÉOMÉTRIES PARTAGÉS
+      // 3. MATÉRIAUX & GÉOMÉTRIES PARTAGÉS (INSPIRATION CHRONICLES)
       // =========================================================================
       const MATS = {
-        horseBlack: new THREE.MeshPhongMaterial({ color: 0x1b1c20, shininess: 55, specular: 0x4b5563 }),
-        horseMane: new THREE.MeshPhongMaterial({ color: 0x0c0d10, shininess: 25, specular: 0x27272a }),
-        zorroBlack: new THREE.MeshPhongMaterial({ color: 0x151518, shininess: 45, specular: 0x3f3f46 }),
-        zorroCape: new THREE.MeshPhongMaterial({ color: 0x1a1414, shininess: 35, specular: 0x522222, side: THREE.DoubleSide }),
-        zorroCrimson: new THREE.MeshPhongMaterial({ color: 0x991b1b, shininess: 40 }),
+        horseBlack: new THREE.MeshPhongMaterial({ color: 0x16171b, shininess: 60, specular: 0x52525b }),
+        horseMane: new THREE.MeshPhongMaterial({ color: 0x09090b, shininess: 25, specular: 0x27272a }),
+        zorroBlack: new THREE.MeshPhongMaterial({ color: 0x141418, shininess: 48, specular: 0x3f3f46 }),
+        zorroCapeOuter: new THREE.MeshPhongMaterial({ color: 0x141418, shininess: 40, specular: 0x3f3f46, side: THREE.DoubleSide }),
+        zorroCapeInner: new THREE.MeshPhongMaterial({ color: 0xb91c1c, shininess: 42, specular: 0xfca5a5, side: THREE.DoubleSide }),
+        zorroCrimson: new THREE.MeshPhongMaterial({ color: 0xdc2626, shininess: 45 }),
         saddle: new THREE.MeshPhongMaterial({ color: 0x78350f, shininess: 32 }),
         goldTrim: new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 90, specular: 0xfef08a }),
         dashMat: new THREE.MeshBasicMaterial({ color: 0xfef3c7 }),
@@ -887,7 +910,8 @@
         mesaRed: new THREE.MeshLambertMaterial({ color: 0x9a3412 }),
         cactusGreen: new THREE.MeshLambertMaterial({ color: 0x15803d }),
         rockBrown: new THREE.MeshLambertMaterial({ color: 0x7c2d12 }),
-        dust: new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55 })
+        dust: new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55 }),
+        shadowDisc: new THREE.MeshBasicMaterial({ color: 0x1c1917, transparent: true, opacity: 0.36 })
       };
 
       const GEOS = {
@@ -896,118 +920,169 @@
         barrelBody: new THREE.CylinderGeometry(0.68, 0.76, 1.55, 10),
         barrelBand: new THREE.CylinderGeometry(0.74, 0.74, 0.14, 10),
         particle: new THREE.SphereGeometry(0.24, 5, 5),
-        dust: new THREE.SphereGeometry(0.35, 5, 5)
+        dust: new THREE.SphereGeometry(0.35, 5, 5),
+        shadowDisc: new THREE.CircleGeometry(1.45, 16)
       };
       GEOS.coin.rotateX(Math.PI / 2);
+      GEOS.shadowDisc.rotateX(-Math.PI / 2);
 
       // =========================================================================
-      // 3B. PORTRAITS PLATS (SPRITES) : GARCIA, MONASTERIO & GONZALES
+      // 3B. PORTRAITS PLATS 2D FIDÈLES AUX PJ (GARCIA, MONASTERIO, GONZALES)
       // =========================================================================
       function createGuardPortraitTexture(character) {
         const c = document.createElement('canvas');
         c.width = 256;
-        c.height = 320;
+        c.height = 336;
         const ctx = c.getContext('2d');
 
         const profiles = {
           garcia: {
             title: 'GARCIA',
-            bgTop: '#fde68a', bgBot: '#d97706',
-            coat: '#1e3a8a', accent: '#facc15',
-            skin: '#f5b895', hat: '#172554',
-            mustache: '#3f2314', roundness: 1.24, stern: false
+            coat: '#1d4ed8', sash: '#e5e7eb', fringe: '#dc2626',
+            skin: '#f2b693', hat: '#111827', band: '#e5e7eb',
+            hair: '#291d18', beard: true, roundness: 1.24, stern: false
           },
           monasterio: {
             title: 'MONASTERIO',
-            bgTop: '#fecaca', bgBot: '#991b1b',
-            coat: '#18181b', accent: '#dc2626',
-            skin: '#eab396', hat: '#09090b',
-            mustache: '#18181b', roundness: 0.92, stern: true
+            coat: '#1e3a8a', sash: '#f3f4f6', fringe: '#b91c1c',
+            skin: '#e6ae90', hat: '#09090b', band: '#d1d5db',
+            hair: '#18181b', beard: true, roundness: 0.94, stern: true
           },
           gonzales: {
             title: 'GONZALES',
-            bgTop: '#fed7aa', bgBot: '#9a3412',
-            coat: '#1d4ed8', accent: '#fbbf24',
-            skin: '#e7a984', hat: '#1e293b',
-            mustache: '#451a03', roundness: 1.05, stern: false
+            coat: '#2563eb', sash: '#e5e7eb', fringe: '#ef4444',
+            skin: '#e8aa87', hat: '#111827', band: '#f3f4f6',
+            hair: '#27272a', beard: false, roundness: 1.04, stern: false
           }
         };
         const cfg = profiles[character] || profiles.garcia;
 
-        const bg = ctx.createLinearGradient(0, 0, 0, c.height);
-        bg.addColorStop(0, cfg.bgTop);
-        bg.addColorStop(1, cfg.bgBot);
-        ctx.fillStyle = bg;
+        // Légère aura dégradée sans cadre rigide (intégration 2D/3D)
+        const aura = ctx.createRadialGradient(128, 175, 24, 128, 185, 148);
+        aura.addColorStop(0, 'rgba(254, 243, 199, 0.35)');
+        aura.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        ctx.fillStyle = aura;
         ctx.fillRect(0, 0, c.width, c.height);
 
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-
+        // Veste bleu roi (style Chronicles)
         ctx.fillStyle = cfg.coat;
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.ellipse(128, 286, 94, 62, 0, Math.PI, 0);
+        ctx.moveTo(26, 304);
+        ctx.quadraticCurveTo(32, 224, 88, 214);
+        ctx.lineTo(168, 214);
+        ctx.quadraticCurveTo(224, 224, 230, 304);
+        ctx.closePath();
         ctx.fill();
-
-        ctx.strokeStyle = cfg.accent;
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(76, 232);
-        ctx.lineTo(176, 306);
         ctx.stroke();
 
+        // Épaulettes à franges rouges
+        ctx.fillStyle = cfg.fringe;
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(34 + i * 9, 214, 7, 30);
+          ctx.fillRect(169 + i * 9, 214, 7, 30);
+        }
+
+        // Col rouge & boutons dorés
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(104, 206, 48, 22);
+        ctx.fillStyle = '#facc15';
+        [238, 264, 288].forEach(by => {
+          ctx.beginPath();
+          ctx.arc(128, by, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Baudrier clair diagonal
+        ctx.strokeStyle = cfg.sash;
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(162, 216);
+        ctx.lineTo(74, 304);
+        ctx.stroke();
+
+        // Cou
+        ctx.fillStyle = cfg.skin;
+        ctx.fillRect(110, 184, 36, 34);
+
+        // Visage stylisé 3D-toon
         ctx.save();
-        ctx.translate(128, 174);
+        ctx.translate(128, 156);
         ctx.scale(cfg.roundness, 1);
         ctx.fillStyle = cfg.skin;
         ctx.beginPath();
-        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 40, 48, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#292524';
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = '#1f2937';
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = '#1c1917';
+        // Yeux & sourcils
+        ctx.fillStyle = '#18181b';
         ctx.beginPath();
-        ctx.arc(106, 166, 7, 0, Math.PI * 2);
-        ctx.arc(150, 166, 7, 0, Math.PI * 2);
+        ctx.arc(110, 152, 5.5, 0, Math.PI * 2);
+        ctx.arc(146, 152, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(112, 150, 2, 0, Math.PI * 2);
+        ctx.arc(148, 150, 2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = cfg.mustache;
-        ctx.lineWidth = 7;
+        ctx.strokeStyle = cfg.hair;
+        ctx.lineWidth = 6;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(92, cfg.stern ? 148 : 154);
-        ctx.lineTo(120, cfg.stern ? 157 : 151);
-        ctx.moveTo(164, cfg.stern ? 148 : 154);
-        ctx.lineTo(136, cfg.stern ? 157 : 151);
+        ctx.moveTo(98, cfg.stern ? 136 : 141);
+        ctx.lineTo(121, cfg.stern ? 143 : 139);
+        ctx.moveTo(158, cfg.stern ? 136 : 141);
+        ctx.lineTo(135, cfg.stern ? 143 : 139);
         ctx.stroke();
 
-        ctx.fillStyle = cfg.mustache;
+        // Moustache & barbiche (Garcia / Monasterio)
+        ctx.fillStyle = cfg.hair;
         ctx.beginPath();
-        ctx.ellipse(112, 198, 20, 9, -0.22, 0, Math.PI * 2);
-        ctx.ellipse(144, 198, 20, 9, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(116, 176, 14, 5, -0.18, 0, Math.PI * 2);
+        ctx.ellipse(140, 176, 14, 5, 0.18, 0, Math.PI * 2);
         ctx.fill();
 
+        if (cfg.beard) {
+          ctx.beginPath();
+          ctx.moveTo(94, 152);
+          ctx.lineTo(100, 198);
+          ctx.quadraticCurveTo(128, 214, 156, 198);
+          ctx.lineTo(162, 152);
+          ctx.lineTo(153, 152);
+          ctx.lineTo(148, 188);
+          ctx.quadraticCurveTo(128, 198, 108, 188);
+          ctx.lineTo(103, 152);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Chapeau militaire plat à ruban clair
         ctx.fillStyle = cfg.hat;
         ctx.beginPath();
-        ctx.ellipse(128, 126, 92, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(128, 118, 86, 14, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.roundRect(76, 56, 104, 70, 18);
+        ctx.roundRect(84, 62, 88, 56, 10);
         ctx.fill();
+        ctx.fillStyle = cfg.band;
+        ctx.fillRect(85, 102, 86, 12);
 
-        ctx.fillStyle = cfg.accent;
-        ctx.fillRect(78, 110, 100, 12);
-
-        ctx.fillStyle = 'rgba(28, 25, 23, 0.88)';
-        ctx.fillRect(18, 270, c.width - 36, 36);
+        // Cartouche nom discret en bas
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(36, 294, c.width - 72, 30, 8);
+        ctx.fill();
         ctx.fillStyle = '#fef08a';
-        ctx.font = '900 22px "Segoe UI", Arial, sans-serif';
+        ctx.font = '900 17px "Segoe UI", Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(cfg.title, c.width / 2, 289);
+        ctx.fillText(cfg.title, c.width / 2, 310);
 
         const tex = new THREE.CanvasTexture(c);
         tex.minFilter = THREE.LinearFilter;
@@ -1019,7 +1094,74 @@
       );
 
       // =========================================================================
-      // 4. PERSONNAGE ZORRO SCULPTÉ, CHEVAL NOIR & FOUET
+      // 3C. SPRITES 2D DE DÉCOR (HACIENDA, PALMIER, CHÂTEAU D'EAU EN BOIS)
+      // =========================================================================
+      function createBackdropSpriteTexture(kind) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+
+        if (kind === 'palm') {
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          ctx.moveTo(128, 248);
+          ctx.quadraticCurveTo(114, 150, 134, 72);
+          ctx.stroke();
+          ctx.fillStyle = '#15803d';
+          for (let a = 0; a < 6; a++) {
+            const ang = (a / 6) * Math.PI * 2;
+            ctx.save();
+            ctx.translate(134, 72);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.ellipse(44, 0, 48, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (kind === 'watertower') {
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(74, 248); ctx.lineTo(94, 136);
+          ctx.moveTo(182, 248); ctx.lineTo(162, 136);
+          ctx.moveTo(84, 198); ctx.lineTo(172, 198);
+          ctx.stroke();
+          ctx.fillStyle = '#92400e';
+          ctx.fillRect(68, 56, 120, 82);
+          ctx.fillStyle = '#7c2d12';
+          ctx.beginPath();
+          ctx.moveTo(54, 58); ctx.lineTo(128, 16); ctx.lineTo(202, 58);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Hacienda / mur adobe californien
+          ctx.fillStyle = '#d6a284';
+          ctx.fillRect(22, 92, 212, 156);
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath();
+          ctx.moveTo(12, 96); ctx.lineTo(128, 38); ctx.lineTo(244, 96);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(108, 166, 40, 82);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(46, 132, 34, 34);
+          ctx.fillRect(176, 132, 34, 34);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+      }
+
+      const BACKDROP_SPRITE_MATS = ['hacienda', 'palm', 'watertower'].map(
+        k => new THREE.SpriteMaterial({ map: createBackdropSpriteTexture(k), transparent: true })
+      );
+
+      // =========================================================================
+      // 4. PERSONNAGE ZORRO SCULPTÉ (CAPE ROUGE DOUBLÉE + RAPIÈRE), CHEVAL & FOUET
       // =========================================================================
       function createHorseLeg() {
         const pivot = new THREE.Group();
@@ -1041,7 +1183,7 @@
       function createZorroRider() {
         const group = new THREE.Group();
 
-        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.16, 14), MATS.goldTrim);
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.2, 14), MATS.zorroCrimson);
         belt.position.set(0, 0.14, 0);
         group.add(belt);
 
@@ -1071,19 +1213,24 @@
         armR.rotation.z = 0.12;
         group.add(armR);
 
-        const capeCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0, 0.92, 0.14),
-          new THREE.Vector3(0, 0.58, 0.58),
-          new THREE.Vector3(0, 0.18, 0.96),
-          new THREE.Vector3(0, -0.12, 1.24)
-        ]);
-        const capeGeo = new THREE.TubeGeometry(capeCurve, 12, 0.34, 8, false);
-        capeGeo.scale(1.38, 1.0, 0.18);
-        const cape = new THREE.Mesh(capeGeo, MATS.zorroCape);
-        cape.position.set(0, -0.04, 0.06);
+        // Rapière côté gauche
+        const rapier = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.012, 1.15, 6), MATS.goldTrim);
+        rapier.rotation.x = Math.PI / 2 + 0.35;
+        rapier.position.set(-0.46, 0.24, 0.26);
+        group.add(rapier);
+
+        // Cape doublée rouge vif au vent (inspiration Chronicles)
+        const capeGeo = new THREE.PlaneGeometry(1.55, 1.15, 8, 4);
+        capeGeo.rotateX(Math.PI / 2.6);
+        const cape = new THREE.Mesh(capeGeo, MATS.zorroCapeInner);
+        cape.position.set(0, 0.68, 0.68);
         group.add(cape);
 
-        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16), MATS.zorroCrimson);
+        const capeBack = new THREE.Mesh(capeGeo, MATS.zorroCapeOuter);
+        capeBack.position.set(0, 0.72, 0.72);
+        group.add(capeBack);
+
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.048, 8, 16), MATS.zorroCrimson);
         collar.rotation.x = Math.PI / 2;
         collar.position.set(0, 0.94, 0.02);
         group.add(collar);
@@ -1226,7 +1373,7 @@
       const zorro = createZorroOnHorse();
 
       // =========================================================================
-      // 5. PISTE POINTILLÉE & DÉCOR WESTERN
+      // 5. PISTE POINTILLÉE & DÉCOR HYBRIDE 2D + 3D
       // =========================================================================
       function getPathCenterX(z) {
         return Math.sin(z * 0.015) * DIFFICULTIES[currentDiffKey].pathAmpX;
@@ -1283,23 +1430,37 @@
         return m;
       }
 
+      function createBackdropSprite(kind) {
+        const matIndex = kind === 'hacienda' ? 0 : kind === 'palm' ? 1 : 2;
+        const sprite = new THREE.Sprite(BACKDROP_SPRITE_MATS[matIndex]);
+        const scale = kind === 'hacienda' ? 14 : kind === 'watertower' ? 11 : 9.5;
+        sprite.scale.set(scale, scale, 1);
+        sprite.position.y = scale * 0.46;
+        return sprite;
+      }
+
       function rebuildDecor(count) {
         for (const d of decors) scene.remove(d);
         decors.length = 0;
         for (let i = 0; i < count; i++) {
           const side = i % 2 === 0 ? -1 : 1;
-          const kind = i % 3;
+          const kind = i % 5;
           let obj, distX;
           if (kind === 0) {
             obj = createMesa();
-            distX = 20 + Math.random() * 28;
+            distX = 22 + Math.random() * 26;
           } else if (kind === 1) {
-            obj = createCactus();
-            distX = 11.5 + Math.random() * 10;
+            obj = createBackdropSprite('hacienda');
+            distX = 15 + Math.random() * 8;
+          } else if (kind === 2) {
+            obj = createBackdropSprite('palm');
+            distX = 12.5 + Math.random() * 7;
+          } else if (kind === 3) {
+            obj = createBackdropSprite('watertower');
+            distX = 14 + Math.random() * 6;
           } else {
-            obj = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 + Math.random() * 1.2, 0), MATS.rockBrown);
-            obj.position.y = 0.5;
-            distX = 11.5 + Math.random() * 13;
+            obj = createCactus();
+            distX = 11.5 + Math.random() * 8;
           }
           obj.position.x = side * distX;
           obj.position.z = -i * (185 / count);
@@ -1371,11 +1532,18 @@
         return g;
       }
 
-      function createGuardSprite() {
+      function createGuardHybrid() {
+        const g = new THREE.Group();
         const matIndex = Math.floor(Math.random() * GUARD_SPRITE_MATS.length);
         const sprite = new THREE.Sprite(GUARD_SPRITE_MATS[matIndex]);
-        sprite.scale.set(2.4, 3.0, 1);
-        return sprite;
+        sprite.scale.set(2.6, 3.3, 1);
+        sprite.position.y = 1.65;
+        g.add(sprite);
+
+        const shadow = new THREE.Mesh(GEOS.shadowDisc, MATS.shadowDisc);
+        shadow.position.y = 0.05;
+        g.add(shadow);
+        return { group: g, sprite };
       }
 
       function createZorroMarkMesh() {
@@ -1445,10 +1613,10 @@
           const side = Math.random() < 0.5 ? -1 : 1;
           const gz = z - 3;
           const gx = getPathCenterX(gz) + side * 7.4;
-          const gm = createGuardSprite();
-          gm.position.set(gx, 1.5, gz);
-          scene.add(gm);
-          guards.push({ mesh: gm, x: gx, z: gz, side, whipped: false });
+          const guard = createGuardHybrid();
+          guard.group.position.set(gx, 0, gz);
+          scene.add(guard.group);
+          guards.push({ mesh: guard.group, sprite: guard.sprite, x: gx, z: gz, side, whipped: false });
         }
       }
 
@@ -2032,7 +2200,10 @@
 
         for (let i = guards.length - 1; i >= 0; i--) {
           const g = guards[i];
-          if (!g.whipped) g.mesh.position.y = 1.5 + Math.sin(time * 5 + i) * 0.14;
+          if (!g.whipped) {
+            g.sprite.position.y = 1.65 + Math.sin(time * 5 + i) * 0.14;
+            g.sprite.material.rotation = Math.sin(time * 3.5 + i) * 0.05;
+          }
           if (g.z > game.pos.z + 14) { scene.remove(g.mesh); guards.splice(i, 1); }
         }
 
@@ -2061,6 +2232,7 @@
         camera.lookAt(game.pos.x * 0.35, targetLookY, game.pos.z - 12);
 
         groundMesh.position.z = game.pos.z - 80;
+        groundTex.offset.y = -(game.pos.z - 80) * 0.025;
         sunGroup.position.set(24, 24, game.pos.z - 155);
 
         for (let i = 0; i < decors.length; i++) {

@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zorro — Hommage Babylon.js Crépuscule de Los Angeles</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Zorro — Mobile Babylon.js</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,22 +11,24 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #1d0e22;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #1c1917;
     }
     #game-canvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
     #sprite-file-input { display: none; }
+
     #hud {
       position: fixed;
       inset: 0;
@@ -34,226 +36,236 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px 20px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
       z-index: 10;
     }
     .hud-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
     }
     .stat-card {
-      background: rgba(255, 248, 235, 0.92);
-      border: 3px solid #8c2d19;
-      border-radius: 16px;
-      padding: 8px 16px;
-      box-shadow: 0 8px 20px rgba(15, 9, 16, 0.36);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 248, 235, 0.94);
+      border: 2.5px solid #8c2d19;
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 6px 16px rgba(15, 9, 16, 0.35);
     }
     .stat-label {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       color: #8c2d19;
     }
-    .stat-value { font-size: 24px; font-weight: 900; color: #1c1917; }
+    .stat-value { font-size: 20px; font-weight: 900; color: #1c1917; }
     #coins-value { color: #b45309; }
     #combo-badge {
-      display: inline-block;
-      margin-top: 2px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       color: #b91c1c;
       opacity: 0;
       transition: opacity 0.2s ease;
     }
     #combo-badge.active { opacity: 1; }
+
     #checkpoint-banner {
       position: fixed;
-      top: 17%;
+      top: 18%;
       left: 50%;
-      transform: translate(-50%, -20px) scale(0.92);
+      transform: translate(-50%, -16px) scale(0.92);
       z-index: 20;
       pointer-events: none;
       background: linear-gradient(135deg, rgba(28, 20, 26, 0.96), rgba(140, 45, 25, 0.96));
-      border: 3px solid #facc15;
+      border: 2.5px solid #facc15;
       color: #fef08a;
-      padding: 12px 26px;
+      padding: 10px 20px;
       border-radius: 999px;
-      font-size: 20px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      box-shadow: 0 12px 32px rgba(20, 12, 18, 0.45);
-      opacity: 0;
-      transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
       white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.3s ease;
     }
     #checkpoint-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
     #zorro-center-z {
       position: fixed;
-      top: 48%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.35) rotate(-14deg);
       z-index: 22;
       pointer-events: none;
-      font-size: clamp(128px, 26vw, 230px);
+      font-size: clamp(110px, 32vw, 190px);
       font-weight: 900;
       font-style: italic;
-      line-height: 0.9;
       color: #facc15;
-      -webkit-text-stroke: 6px #7c2d12;
-      text-shadow: 0 0 28px rgba(250, 204, 21, 0.85), 0 10px 0 #991b1b, 0 20px 36px rgba(28, 25, 23, 0.65);
+      -webkit-text-stroke: 5px #7c2d12;
+      text-shadow: 0 8px 0 #991b1b;
       opacity: 0;
-      transition: opacity 0.16s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.15s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    #zorro-center-z.show { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(4deg); }
+    #zorro-center-z.show { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(4deg); }
+
     #hud-bottom {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 12px;
-      width: 100%;
+      gap: 8px;
     }
-    .bottom-side { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-    .bottom-center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .bottom-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .bottom-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
     #speed-card {
-      background: rgba(28, 20, 26, 0.9);
+      background: rgba(28, 20, 26, 0.92);
       color: #fbbf24;
       border: 2px solid #fbbf24;
-      border-radius: 14px;
-      padding: 8px 14px;
+      border-radius: 12px;
+      padding: 6px 12px;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 16px;
     }
+    .pill-row { display: flex; gap: 6px; }
     .pill-btn {
       pointer-events: auto;
-      background: rgba(28, 20, 26, 0.88);
+      touch-action: manipulation;
+      background: rgba(28, 20, 26, 0.9);
       color: #fef3c7;
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border: 1.5px solid rgba(251, 191, 36, 0.7);
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: 10px;
       font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.4px;
-    }
-    .pill-btn:hover { border-color: #facc15; color: #fef08a; }
-    .hud-hint {
-      background: rgba(28, 20, 26, 0.82);
-      color: #fef3c7;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: opacity 0.5s ease;
-      text-align: center;
     }
     #whip-btn, #jump-btn {
       pointer-events: auto;
-      color: #ffffff;
-      border: 3px solid #fef08a;
+      touch-action: manipulation;
+      color: #fff;
+      border: 2.5px solid #fef08a;
       border-radius: 999px;
-      padding: 15px 24px;
-      font-size: 16px;
+      padding: 14px 18px;
+      font-size: 14px;
       font-weight: 900;
-      letter-spacing: 0.7px;
       text-transform: uppercase;
-      cursor: pointer;
     }
-    #whip-btn { background: linear-gradient(135deg, #991b1b, #78350f); box-shadow: 0 6px 0 #450a0a, 0 10px 24px rgba(153, 27, 27, 0.45); }
-    #jump-btn { background: linear-gradient(135deg, #d97706, #ea580c); box-shadow: 0 6px 0 #7c2d12, 0 10px 24px rgba(217, 119, 6, 0.45); }
+    #whip-btn { background: linear-gradient(135deg, #991b1b, #78350f); box-shadow: 0 5px 0 #450a0a; }
+    #jump-btn { background: linear-gradient(135deg, #d97706, #ea580c); box-shadow: 0 5px 0 #7c2d12; }
     #whip-btn:active, #jump-btn:active { transform: translateY(3px) scale(0.97); }
+
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 30;
+      pointer-events: auto;
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(20, 11, 20, 0.74);
-      padding: 20px;
+      background: rgba(20, 11, 20, 0.76);
+      padding: 16px;
     }
     .overlay.hidden { display: none; }
     .panel {
-      max-width: 530px;
       width: 100%;
+      max-width: 440px;
+      pointer-events: auto;
+      touch-action: manipulation;
       background: #fffbeb;
-      border: 4px solid #8c2d19;
-      border-radius: 24px;
-      padding: 24px 22px;
+      border: 3.5px solid #8c2d19;
+      border-radius: 22px;
+      padding: 20px 18px;
       text-align: center;
-      box-shadow: 0 12px 0 rgba(24, 14, 22, 0.4);
+      box-shadow: 0 10px 0 rgba(24, 14, 22, 0.45);
     }
     .badge {
       display: inline-block;
       background: #ffedd5;
       color: #8c2d19;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    h1 { font-size: 27px; font-weight: 900; color: #1c1917; margin-bottom: 8px; }
-    .subtitle { font-size: 13.5px; color: #57534e; line-height: 1.45; margin-bottom: 12px; }
-    .diff-section { margin-bottom: 14px; text-align: left; }
-    .diff-title {
-      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
-      color: #1c1917; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .diff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    h1 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+    .subtitle { font-size: 12.5px; color: #57534e; line-height: 1.4; margin-bottom: 12px; }
+    .diff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
     .diff-btn {
-      background: #fef3c7; border: 2px solid #d6d3d1; border-radius: 14px; padding: 9px 6px; cursor: pointer; text-align: center;
+      touch-action: manipulation;
+      background: #fef3c7;
+      border: 2px solid #d6d3d1;
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-weight: 900;
     }
     .diff-btn.active { background: #fed7aa; border-color: #8c2d19; box-shadow: 0 3px 0 #7c2d12; }
-    .diff-name { display: block; font-size: 12.5px; font-weight: 900; color: #1c1917; }
-    .diff-mult { display: block; font-size: 10.5px; font-weight: 800; color: #8c2d19; margin-top: 2px; }
-    .diff-desc { margin-top: 7px; font-size: 11.5px; color: #57534e; font-weight: 600; text-align: center; }
-    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 16px; }
-    .ctrl-box { background: #fef3c7; border: 2px solid #d6d3d1; border-radius: 14px; padding: 9px 12px; }
-    .ctrl-box strong { display: block; font-size: 11.5px; color: #8c2d19; margin-bottom: 3px; text-transform: uppercase; }
-    .ctrl-box span { font-size: 11.5px; color: #44403c; line-height: 1.35; display: block; }
-    .btn-primary {
-      width: 100%; padding: 15px 20px; border: none; border-radius: 14px; font-size: 16px; font-weight: 900;
-      letter-spacing: 0.6px; text-transform: uppercase; color: #fff; cursor: pointer;
-      background: linear-gradient(135deg, #a61c1c, #d97706); box-shadow: 0 6px 0 #7c2d12;
+    .diff-mult { display: block; font-size: 10px; color: #8c2d19; margin-top: 2px; }
+    .mobile-tips {
+      background: #fef3c7;
+      border: 2px solid #d6d3d1;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: #44403c;
+      text-align: left;
+      line-height: 1.45;
+      margin-bottom: 14px;
     }
-    .score-summary { display: flex; justify-content: space-around; background: #ffedd5; border-radius: 14px; padding: 14px; margin-bottom: 20px; }
-    .score-summary div span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #78716c; }
-    .score-summary div strong { font-size: 22px; font-weight: 900; color: #1c1917; }
+    .btn-primary {
+      width: 100%;
+      touch-action: manipulation;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      background: linear-gradient(135deg, #a61c1c, #d97706);
+      box-shadow: 0 5px 0 #7c2d12;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: translateY(3px); }
+    .score-summary {
+      display: flex;
+      justify-content: space-around;
+      background: #ffedd5;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .score-summary span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #78716c; }
+    .score-summary strong { font-size: 20px; font-weight: 900; }
     #status-toast {
       position: fixed;
-      top: 76px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
-      background: rgba(28, 20, 26, 0.9);
+      background: rgba(28, 20, 26, 0.92);
       color: #fef08a;
       border: 1.5px solid #facc15;
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
+      padding: 5px 12px;
+      font-size: 11px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
     #status-toast.show { opacity: 1; }
-    @media (max-width: 680px) { .hud-hint { display: none; } #whip-btn, #jump-btn { padding: 13px 18px; font-size: 14px; } }
-    @media (max-width: 520px) { .diff-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
   <input id="sprite-file-input" type="file" accept="image/*" multiple />
   <div id="status-toast"></div>
-  <div id="checkpoint-banner">🎆 CHECKPOINT 500 PTS !</div>
+  <div id="checkpoint-banner">CHECKPOINT 500 PTS !</div>
   <div id="zorro-center-z">Z</div>
 
   <div id="hud">
@@ -263,48 +275,40 @@
         <div class="stat-value" id="coins-value">0</div>
         <div id="combo-badge">COMBO x1</div>
       </div>
-      <div class="stat-card" style="text-align: right;">
+      <div class="stat-card" style="text-align:right;">
         <div class="stat-label">Distance</div>
         <div class="stat-value" id="dist-value">0 m</div>
       </div>
     </div>
 
     <div id="hud-bottom">
-      <div class="bottom-side"><button id="whip-btn" type="button">⚡ FOUET</button></div>
-      <div class="bottom-center">
-        <div class="hud-hint" id="live-hint">
-          <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les patrouilles (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
-        </div>
-        <div class="bottom-left">
-          <div id="speed-card"><span id="speed-value">45</span> km/h</div>
-          <button id="diff-pill" class="pill-btn" type="button">Niveau · Pilote</button>
-          <button id="sprite-pill" class="pill-btn" type="button">Sprites PNG</button>
+      <button id="whip-btn" type="button">FOUET</button>
+      <div class="bottom-meta">
+        <div id="speed-card"><span id="speed-value">45</span> km/h</div>
+        <div class="pill-row">
+          <button id="diff-pill" class="pill-btn" type="button">Pilote</button>
+          <button id="sprite-pill" class="pill-btn" type="button">PNG</button>
         </div>
       </div>
-      <div class="bottom-side"><button id="jump-btn" type="button">🐎 SAUT</button></div>
+      <button id="jump-btn" type="button">SAUT</button>
     </div>
   </div>
 
   <div class="overlay" id="start-overlay">
     <div class="panel">
-      <div class="badge">Moteur Babylon.js · PBR &amp; Ombres</div>
-      <h1>ZORRO — LA PISTE DU CRÉPUSCULE</h1>
-      <p class="subtitle">
-        Rendu PBR avec ombres portées, lueur de crépuscule et haciendas détaillées. Saute les <b>tonneaux</b>, <b>crevasses</b> et <b>rivières</b>, et laisse ton <b>Z</b>.
-      </p>
-      <div class="diff-section">
-        <div class="diff-title"><span>Niveau de difficulté</span><span id="diff-badge-mult" style="color:#b45309;">×1.2 pts</span></div>
-        <div class="diff-grid" id="diff-grid">
-          <button class="diff-btn" type="button" data-diff="recrue"><span class="diff-name">Recrue</span><span class="diff-mult">×1.0</span></button>
-          <button class="diff-btn active" type="button" data-diff="pilote"><span class="diff-name">Pilote</span><span class="diff-mult">×1.2</span></button>
-          <button class="diff-btn" type="button" data-diff="as"><span class="diff-name">As</span><span class="diff-mult">×1.5</span></button>
-          <button class="diff-btn" type="button" data-diff="legende"><span class="diff-name">Légende</span><span class="diff-mult">×2.0</span></button>
-        </div>
-        <div class="diff-desc" id="diff-desc">Équilibre idéal : galop soutenu et larges barrages de tonneaux.</div>
+      <div class="badge">Smartphone · Babylon.js</div>
+      <h1>ZORRO — CRÉPUSCULE</h1>
+      <p class="subtitle">Saute les tonneaux, crevasses et rivières, et fouette les patrouilles pour laisser ton <b>Z</b>.</p>
+      <div class="diff-grid" id="diff-grid">
+        <button class="diff-btn" type="button" data-diff="recrue">Recrue<span class="diff-mult">×1.0</span></button>
+        <button class="diff-btn active" type="button" data-diff="pilote">Pilote<span class="diff-mult">×1.2</span></button>
+        <button class="diff-btn" type="button" data-diff="as">As<span class="diff-mult">×1.5</span></button>
+        <button class="diff-btn" type="button" data-diff="legende">Légende<span class="diff-mult">×2.0</span></button>
       </div>
-      <div class="controls-grid">
-        <div class="ctrl-box"><strong>Clavier (PC)</strong><span><b>← → / Q D</b> : Gauche / Droite<br><b>Espace / ↑ / Z</b> : Sauter<br><b>E / X</b> : Coup de fouet</span></div>
-        <div class="ctrl-box"><strong>Smartphone</strong><span><b>Glisser</b> : Diriger le cheval<br><b>Appui gauche / ⚡</b> : Fouet<br><b>Appui droite / 🐎</b> : Saut</span></div>
+      <div class="mobile-tips">
+        • <b>Glisser</b> : diriger Tornado<br>
+        • <b>Tap gauche / FOUET</b> : coup de fouet (Z +120 pts)<br>
+        • <b>Tap droit / SAUT</b> : sauter (Carottes +80 pts)
       </div>
       <button class="btn-primary" id="start-btn" type="button">En selle !</button>
     </div>
@@ -314,7 +318,7 @@
     <div class="panel">
       <div class="badge" style="background:#fee2e2;color:#b91c1c;" id="gameover-badge">Collision !</div>
       <h1 id="gameover-title">CHUTE DE CHEVAL</h1>
-      <p class="subtitle" id="gameover-desc">Zorro a été éjecté de sa selle après avoir heurté un obstacle.</p>
+      <p class="subtitle" id="gameover-desc">Zorro a été éjecté de sa selle.</p>
       <div class="score-summary">
         <div><span>Points</span><strong id="final-coins" style="color:#b45309;">0</strong></div>
         <div><span>Distance</span><strong id="final-dist">0 m</strong></div>
@@ -326,37 +330,35 @@
   <script src="https://cdn.babylonjs.com/babylon.js"></script>
   <script>
     (function () {
-      if (typeof BABYLON === 'undefined') {
-        alert("Babylon.js n'a pas pu être chargé. Vérifie ta connexion.");
-        return;
-      }
-
       const DIFFICULTIES = {
-        recrue:  { key: 'recrue',  label: 'Recrue',  baseSpeed: 21, maxSpeed: 31, ramp: 0.006, barrelChance: 0.50, pitChance: 0.14, guardChance: 0.50, spacingMin: 25, spacingRand: 9, pathAmpX: 3.4, scoreMult: 1.0, desc: 'Galop tranquille : vitesse modérée et virages doux.' },
-        pilote:  { key: 'pilote',  label: 'Pilote',  baseSpeed: 27, maxSpeed: 41, ramp: 0.009, barrelChance: 0.66, pitChance: 0.22, guardChance: 0.62, spacingMin: 21, spacingRand: 7, pathAmpX: 4.5, scoreMult: 1.2, desc: 'Équilibre idéal : galop soutenu et larges barrages de tonneaux.' },
-        as:      { key: 'as',      label: 'As',      baseSpeed: 34, maxSpeed: 52, ramp: 0.012, barrelChance: 0.78, pitChance: 0.28, guardChance: 0.72, spacingMin: 17, spacingRand: 5, pathAmpX: 5.4, scoreMult: 1.5, desc: 'Haute voltige : galop rapide et courbes marquées.' },
-        legende: { key: 'legende', label: 'Légende', baseSpeed: 41, maxSpeed: 62, ramp: 0.015, barrelChance: 0.90, pitChance: 0.34, guardChance: 0.82, spacingMin: 14, spacingRand: 4, pathAmpX: 6.2, scoreMult: 2.0, desc: 'Mode extrême : vitesse fulgurante et points doublés.' }
+        recrue:  { label: 'Recrue',  baseSpeed: 21, maxSpeed: 31, ramp: 0.006, barrelChance: 0.50, pitChance: 0.14, guardChance: 0.50, spacingMin: 25, spacingRand: 9, pathAmpX: 3.4, scoreMult: 1.0 },
+        pilote:  { label: 'Pilote',  baseSpeed: 27, maxSpeed: 41, ramp: 0.009, barrelChance: 0.66, pitChance: 0.22, guardChance: 0.62, spacingMin: 21, spacingRand: 7, pathAmpX: 4.5, scoreMult: 1.2 },
+        as:      { label: 'As',      baseSpeed: 34, maxSpeed: 52, ramp: 0.012, barrelChance: 0.78, pitChance: 0.28, guardChance: 0.72, spacingMin: 17, spacingRand: 5, pathAmpX: 5.4, scoreMult: 1.5 },
+        legende: { label: 'Légende', baseSpeed: 41, maxSpeed: 62, ramp: 0.015, barrelChance: 0.90, pitChance: 0.34, guardChance: 0.82, spacingMin: 14, spacingRand: 4, pathAmpX: 6.2, scoreMult: 2.0 }
       };
       const DIFF_ORDER = ['recrue', 'pilote', 'as', 'legende'];
       let currentDiffKey = 'pilote';
 
+      const startOverlay = document.getElementById('start-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const startBtn = document.getElementById('start-btn');
+      const restartBtn = document.getElementById('restart-btn');
       const toastEl = document.getElementById('status-toast');
       let toastTimer = null;
+      let resetGameFn = null;
+
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
       }
 
       function setDifficulty(key) {
         if (!DIFFICULTIES[key]) return;
         currentDiffKey = key;
-        const d = DIFFICULTIES[key];
         document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === key));
-        document.getElementById('diff-badge-mult').textContent = `×${d.scoreMult.toFixed(1)} pts`;
-        document.getElementById('diff-desc').textContent = d.desc;
-        document.getElementById('diff-pill').textContent = `Niveau · ${d.label}`;
+        document.getElementById('diff-pill').textContent = DIFFICULTIES[key].label;
       }
       document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => setDifficulty(b.dataset.diff)));
       document.getElementById('diff-pill').addEventListener('click', () => {
@@ -367,7 +369,10 @@
         ctx: null,
         init() {
           try {
-            if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
             if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
           } catch (e) {}
         },
@@ -375,12 +380,15 @@
           if (!this.ctx) return;
           try {
             const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
             osc.type = type || 'triangle';
             osc.frequency.setValueAtTime(f1, now);
             if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-            g.gain.setValueAtTime(vol || 0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.02);
+            g.gain.setValueAtTime(vol || 0.1, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(now); osc.stop(now + dur + 0.02);
           } catch (e) {}
         },
         jump() { this.tone(210, 460, 0.16, 'sine', 0.12); },
@@ -392,43 +400,60 @@
         crash() { this.tone(160, 34, 0.42, 'sawtooth', 0.22); }
       };
 
+      // Attachement immédiat de "En selle !" avant tout code WebGL
+      startBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        Sound.init();
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        if (typeof resetGameFn === 'function') resetGameFn();
+      });
+
+      restartBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        Sound.init();
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+      });
+
+      if (typeof BABYLON === 'undefined') {
+        showToast('Babylon.js indisponible');
+        return;
+      }
+
       const canvas = document.getElementById('game-canvas');
       const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
       const scene = new BABYLON.Scene(engine);
 
-      // Ambiance crépuscule, tone mapping ACES & brouillard
       scene.clearColor = new BABYLON.Color4(0.32, 0.15, 0.25, 1.0);
       scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
       scene.fogDensity = 0.0065;
       scene.fogColor = new BABYLON.Color3(0.84, 0.56, 0.38);
-      scene.imageProcessingConfiguration.toneMappingEnabled = true;
-      scene.imageProcessingConfiguration.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
-      scene.imageProcessingConfiguration.exposure = 1.12;
 
-      const camera = new BABYLON.UniversalCamera('cam', new BABYLON.Vector3(0, 5.4, 9.4), scene);
-      camera.setTarget(new BABYLON.Vector3(0, 2.1, -14));
+      const camera = new BABYLON.UniversalCamera('cam', new BABYLON.Vector3(0, 5.6, 9.8), scene);
+      camera.setTarget(new BABYLON.Vector3(0, 2.0, -14));
 
-      const hemi = new BABYLON.HemisphereLight('hemi', new BABYLON.Vector3(0.2, 1, 0.1), 0.95);
-      hemi.diffuse = new BABYLON.Color3(1.0, 0.92, 0.80);
-      hemi.groundColor = new BABYLON.Color3(0.42, 0.19, 0.14);
-
+      const hemi = new BABYLON.HemisphereLight('hemi', new BABYLON.Vector3(0.2, 1, 0.1), 1.0);
       const sunLight = new BABYLON.DirectionalLight('sun', new BABYLON.Vector3(-0.55, -0.78, 0.35), scene);
       sunLight.position = new BABYLON.Vector3(28, 38, -26);
-      sunLight.intensity = 1.85;
-      sunLight.diffuse = new BABYLON.Color3(1.0, 0.86, 0.66);
+      sunLight.intensity = 1.75;
 
-      const shadowGen = new BABYLON.ShadowGenerator(1024, sunLight);
-      shadowGen.useBlurExponentialShadowMap = true;
-      shadowGen.blurKernel = 12;
+      let shadowGen = null;
+      try {
+        shadowGen = new BABYLON.ShadowGenerator(512, sunLight);
+        shadowGen.useBlurExponentialShadowMap = true;
+      } catch (e) {}
 
-      const glow = new BABYLON.GlowLayer('glow', scene, { blurKernelSize: 28 });
-      glow.intensity = 0.55;
+      try {
+        const glow = new BABYLON.GlowLayer('glow', scene, { blurKernelSize: 24 });
+        glow.intensity = 0.45;
+      } catch (e) {}
 
       function pbrMat(name, colorHex, metallic, roughness, emissiveHex) {
         const m = new BABYLON.PBRMaterial(name, scene);
         m.albedoColor = BABYLON.Color3.FromHexString(colorHex);
-        m.metallic = metallic ?? 0.0;
-        m.roughness = roughness ?? 0.72;
+        m.metallic = metallic || 0;
+        m.roughness = roughness || 0.72;
         if (emissiveHex) m.emissiveColor = BABYLON.Color3.FromHexString(emissiveHex);
         return m;
       }
@@ -438,165 +463,116 @@
       const matRed = pbrMat('red', '#c81e1e', 0.1, 0.55);
       const matGold = pbrMat('gold', '#facc15', 0.82, 0.28);
       const matLeather = pbrMat('leather', '#5c2d16', 0.12, 0.48);
-      const matAdobe = pbrMat('adobe', '#edd2b0', 0.0, 0.88);
-      const matTrim = pbrMat('trim', '#fffaf0', 0.0, 0.75);
+      const matAdobe = pbrMat('adobe', '#edd2b0', 0, 0.88);
+      const matTrim = pbrMat('trim', '#fffaf0', 0, 0.75);
       const matTile = pbrMat('tile', '#a84824', 0.05, 0.68);
-      const matWood = pbrMat('wood', '#451a03', 0.0, 0.82);
+      const matWood = pbrMat('wood', '#451a03', 0, 0.82);
       const matBarrel = pbrMat('barrel', '#85380d', 0.05, 0.74);
       const matIron = pbrMat('iron', '#27272a', 0.85, 0.35);
-      const matCarrot = pbrMat('carrot', '#f97316', 0.0, 0.55);
-      const matLeaf = pbrMat('leaf', '#16a34a', 0.0, 0.65);
-      const matLamp = pbrMat('lamp', '#fef08a', 0.0, 0.2, '#f59e0b');
-      const matWhip = pbrMat('whip', '#fef9c3', 0.0, 0.2, '#fde047');
+      const matCarrot = pbrMat('carrot', '#f97316', 0, 0.55);
+      const matLeaf = pbrMat('leaf', '#16a34a', 0, 0.65);
+      const matLamp = pbrMat('lamp', '#fef08a', 0, 0.2, '#f59e0b');
+      const matWhip = pbrMat('whip', '#fef9c3', 0, 0.2, '#fde047');
 
-      // Sol texturé PBR
       const gCanvas = document.createElement('canvas');
       gCanvas.width = 512; gCanvas.height = 512;
       const gctx = gCanvas.getContext('2d');
       gctx.fillStyle = '#c47740'; gctx.fillRect(0, 0, 512, 512);
       gctx.fillStyle = '#9f5327'; gctx.fillRect(148, 0, 216, 512);
-      for (let i = 0; i < 800; i++) {
-        gctx.fillStyle = i % 2 === 0 ? 'rgba(255,235,195,0.12)' : 'rgba(55,22,8,0.14)';
-        gctx.fillRect((i * 73) % 512, (i * 137) % 512, 6, 2);
-      }
       gctx.fillStyle = '#e7c28d'; gctx.fillRect(138, 0, 10, 512); gctx.fillRect(364, 0, 10, 512);
-      const groundTex = new BABYLON.Texture('data:image/png;base64,', scene);
       const dynGroundTex = new BABYLON.DynamicTexture('groundDyn', { width: 512, height: 512 }, scene, false);
       dynGroundTex.getContext().drawImage(gCanvas, 0, 0);
       dynGroundTex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       dynGroundTex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
       dynGroundTex.uScale = 3; dynGroundTex.vScale = 12;
-      void groundTex;
 
       const groundMat = new BABYLON.PBRMaterial('groundMat', scene);
       groundMat.albedoTexture = dynGroundTex;
       groundMat.roughness = 0.92;
-      groundMat.metallic = 0.0;
 
-      const groundMesh = BABYLON.MeshBuilder.CreateGround('ground', { width: 240, height: 280 }, scene);
+      const groundMesh = BABYLON.MeshBuilder.CreateGround('ground', { width: 220, height: 260 }, scene);
       groundMesh.material = groundMat;
       groundMesh.receiveShadows = true;
 
-      // Soleil + collines
-      const sunMesh = BABYLON.MeshBuilder.CreateSphere('sun', { diameter: 22, segments: 20 }, scene);
+      const sunMesh = BABYLON.MeshBuilder.CreateSphere('sun', { diameter: 20, segments: 16 }, scene);
       sunMesh.material = pbrMat('sunMat', '#fef08a', 0, 0.2, '#f97316');
-      const ridgeMeshes = [];
-      for (let i = -5; i <= 5; i++) {
-        const h = 15 + ((Math.abs(i) * 7) % 12);
-        const hill = BABYLON.MeshBuilder.CreateCylinder('hill_' + i, { diameterTop: 2, diameterBottom: 56, height: h, tessellation: 6 }, scene);
-        hill.material = pbrMat('hillMat', '#4c1f2b', 0, 0.95);
-        hill.position.set(i * 34, h * 0.42 - 1, -195);
-        ridgeMeshes.push(hill);
-      }
 
-      // Portraits patrouilles (avec override PNG)
       function createPatrolTexture(role) {
         const c = document.createElement('canvas');
         c.width = 256; c.height = 336;
         const ctx = c.getContext('2d');
         const cfg = {
-          sergent:   { title: 'SERGENT',   coat: '#1e3a8a', trim: '#dc2626', skin: '#f2be9d', beard: true,  w: 1.14, stern: false },
-          capitaine: { title: 'CAPITAINE', coat: '#172554', trim: '#b91c1c', skin: '#e6b194', beard: true,  w: 0.96, stern: true  },
-          soldat:    { title: 'SOLDAT',    coat: '#2563eb', trim: '#ef4444', skin: '#e9b090', beard: false, w: 1.02, stern: false }
+          sergent:   { title: 'SERGENT',   coat: '#1e3a8a', skin: '#f2be9d' },
+          capitaine: { title: 'CAPITAINE', coat: '#172554', skin: '#e6b194' },
+          soldat:    { title: 'SOLDAT',    coat: '#2563eb', skin: '#e9b090' }
         }[role];
-        ctx.fillStyle = cfg.coat; ctx.strokeStyle = '#1a131c'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(28, 298); ctx.quadraticCurveTo(38, 224, 90, 212); ctx.lineTo(166, 212); ctx.quadraticCurveTo(218, 224, 228, 298); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = cfg.trim;
-        for (let i = 0; i < 6; i++) { ctx.fillRect(36 + i * 8, 212, 6, 28); ctx.fillRect(172 + i * 8, 212, 6, 28); }
-        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(160, 214); ctx.lineTo(74, 298); ctx.stroke();
-        ctx.save(); ctx.translate(128, 156); ctx.scale(cfg.w, 1); ctx.fillStyle = cfg.skin; ctx.strokeStyle = '#1a131c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 38, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-        ctx.fillStyle = '#1a131c'; ctx.beginPath(); ctx.ellipse(110, 152, 6, 8, 0, 0, Math.PI * 2); ctx.ellipse(146, 152, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#291d18'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(96, cfg.stern ? 133 : 138); ctx.lineTo(121, 140); ctx.moveTo(160, cfg.stern ? 133 : 138); ctx.lineTo(135, 140); ctx.stroke();
-        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.ellipse(128, 118, 84, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(86, 60, 84, 58, 10); ctx.fill();
-        ctx.fillStyle = 'rgba(28,20,26,0.9)'; ctx.beginPath(); ctx.roundRect(40, 294, 176, 30, 8); ctx.fill();
-        ctx.fillStyle = '#fef08a'; ctx.font = '900 17px "Segoe UI", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(cfg.title, 128, 310);
-        const dt = new BABYLON.DynamicTexture('guard_' + role, { width: 256, height: 336 }, scene, false);
+        ctx.fillStyle = cfg.coat; ctx.fillRect(36, 200, 184, 110);
+        ctx.fillStyle = cfg.skin; ctx.beginPath(); ctx.ellipse(128, 154, 40, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827'; ctx.fillRect(50, 108, 156, 18); ctx.fillRect(88, 56, 80, 56);
+        ctx.fillStyle = '#fef08a'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(cfg.title, 128, 306);
+        const dt = new BABYLON.DynamicTexture('g_' + role, { width: 256, height: 336 }, scene, false);
         dt.getContext().drawImage(c, 0, 0); dt.update();
         return dt;
       }
       const GUARD_TEXS = ['sergent', 'capitaine', 'soldat'].map(createPatrolTexture);
 
-      // Tornado + Zorro PBR
       function createHero() {
         const root = new BABYLON.TransformNode('heroRoot', scene);
         const horse = new BABYLON.TransformNode('horse', scene); horse.parent = root;
 
-        const chest = BABYLON.MeshBuilder.CreateSphere('chest', { diameterX: 0.96, diameterY: 1.12, diameterZ: 1.35 }, scene);
-        chest.material = matHorse; chest.position.set(0, 1.52, -0.58); chest.parent = horse;
-        const mid = BABYLON.MeshBuilder.CreateCylinder('mid', { diameterTop: 0.92, diameterBottom: 0.98, height: 1.15, tessellation: 14 }, scene);
-        mid.material = matHorse; mid.rotation.x = Math.PI / 2; mid.position.set(0, 1.50, 0.05); mid.parent = horse;
-        const rump = BABYLON.MeshBuilder.CreateSphere('rump', { diameterX: 0.98, diameterY: 1.08, diameterZ: 1.24 }, scene);
-        rump.material = matHorse; rump.position.set(0, 1.54, 0.65); rump.parent = horse;
-
-        const neck = BABYLON.MeshBuilder.CreateCylinder('neck', { diameterTop: 0.42, diameterBottom: 0.72, height: 1.08, tessellation: 12 }, scene);
-        neck.material = matHorse; neck.rotation.x = 0.58; neck.position.set(0, 2.08, -1.04); neck.parent = horse;
-
-        const head = BABYLON.MeshBuilder.CreateBox('head', { width: 0.34, height: 0.36, depth: 0.74 }, scene);
-        head.material = matHorse; head.rotation.x = 0.42; head.position.set(0, 2.45, -1.52); head.parent = horse;
-
-        const tail = BABYLON.MeshBuilder.CreateCylinder('tail', { diameterTop: 0.24, diameterBottom: 0.08, height: 1.25, tessellation: 10 }, scene);
-        tail.material = matMane; tail.rotation.x = 0.62; tail.position.set(0, 1.25, 1.58); tail.parent = horse;
-
-        const blanket = BABYLON.MeshBuilder.CreateBox('blanket', { width: 1.08, height: 0.16, depth: 1.08 }, scene);
-        blanket.material = matGold; blanket.position.set(0, 1.88, 0.05); blanket.parent = horse;
-        const saddle = BABYLON.MeshBuilder.CreateCylinder('saddle', { diameterTop: 0.66, diameterBottom: 0.80, height: 0.32, tessellation: 12 }, scene);
-        saddle.material = matLeather; saddle.position.set(0, 2.02, 0.06); saddle.parent = horse;
+        const body = BABYLON.MeshBuilder.CreateCylinder('body', { diameterTop: 0.94, diameterBottom: 0.98, height: 1.85, tessellation: 12 }, scene);
+        body.material = matHorse; body.rotation.x = Math.PI / 2; body.position.set(0, 1.52, 0.05); body.parent = horse;
+        const neck = BABYLON.MeshBuilder.CreateCylinder('neck', { diameterTop: 0.42, diameterBottom: 0.7, height: 1.05, tessellation: 10 }, scene);
+        neck.material = matHorse; neck.rotation.x = 0.58; neck.position.set(0, 2.06, -1.0); neck.parent = horse;
+        const head = BABYLON.MeshBuilder.CreateBox('head', { width: 0.34, height: 0.36, depth: 0.72 }, scene);
+        head.material = matHorse; head.rotation.x = 0.42; head.position.set(0, 2.42, -1.48); head.parent = horse;
+        const tail = BABYLON.MeshBuilder.CreateCylinder('tail', { diameterTop: 0.24, diameterBottom: 0.08, height: 1.2, tessellation: 8 }, scene);
+        tail.material = matMane; tail.rotation.x = 0.62; tail.position.set(0, 1.25, 1.52); tail.parent = horse;
+        const saddle = BABYLON.MeshBuilder.CreateCylinder('saddle', { diameterTop: 0.68, diameterBottom: 0.82, height: 0.34, tessellation: 10 }, scene);
+        saddle.material = matLeather; saddle.position.set(0, 1.98, 0.06); saddle.parent = horse;
 
         const legs = [];
-        [[-0.31, 1.32, -0.78], [0.31, 1.32, -0.78], [-0.31, 1.32, 0.76], [0.31, 1.32, 0.76]].forEach(([x, y, z], i) => {
+        [[-0.31, 1.32, -0.76], [0.31, 1.32, -0.76], [-0.31, 1.32, 0.74], [0.31, 1.32, 0.74]].forEach(([x, y, z], i) => {
           const pivot = new BABYLON.TransformNode('leg_' + i, scene);
           pivot.position.set(x, y, z); pivot.parent = horse;
-          const leg = BABYLON.MeshBuilder.CreateCylinder('legMesh_' + i, { diameterTop: 0.28, diameterBottom: 0.18, height: 0.98, tessellation: 10 }, scene);
+          const leg = BABYLON.MeshBuilder.CreateCylinder('legM_' + i, { diameterTop: 0.26, diameterBottom: 0.18, height: 0.98, tessellation: 8 }, scene);
           leg.material = matHorse; leg.position.y = -0.49; leg.parent = pivot;
           legs.push(pivot);
         });
 
         const rider = new BABYLON.TransformNode('rider', scene);
         rider.position.set(0, 2.06, 0.06); rider.parent = root;
-        const torso = BABYLON.MeshBuilder.CreateCylinder('torso', { diameterTop: 0.62, diameterBottom: 0.48, height: 0.76, tessellation: 12 }, scene);
-        torso.material = matHorse; torso.position.set(0, 0.46, 0); torso.parent = rider;
-        const belt = BABYLON.MeshBuilder.CreateCylinder('belt', { diameterTop: 0.56, diameterBottom: 0.58, height: 0.15, tessellation: 12 }, scene);
-        belt.material = matRed; belt.position.set(0, 0.18, 0); belt.parent = rider;
-        const rHead = BABYLON.MeshBuilder.CreateSphere('rHead', { diameter: 0.48, segments: 12 }, scene);
-        rHead.material = matHorse; rHead.position.set(0, 1.12, 0); rHead.parent = rider;
-        const brim = BABYLON.MeshBuilder.CreateCylinder('brim', { diameterTop: 1.28, diameterBottom: 1.14, height: 0.07, tessellation: 18 }, scene);
-        brim.material = matHorse; brim.position.set(0, 1.29, 0); brim.parent = rider;
-        const crown = BABYLON.MeshBuilder.CreateCylinder('crown', { diameterTop: 0.38, diameterBottom: 0.52, height: 0.28, tessellation: 14 }, scene);
-        crown.material = matHorse; crown.position.set(0, 1.48, 0); crown.parent = rider;
-
-        const cape = BABYLON.MeshBuilder.CreateBox('cape', { width: 1.56, height: 0.09, depth: 1.28 }, scene);
+        const torso = BABYLON.MeshBuilder.CreateCylinder('torso', { diameterTop: 0.62, diameterBottom: 0.48, height: 0.76, tessellation: 10 }, scene);
+        torso.material = matHorse; torso.position.y = 0.46; torso.parent = rider;
+        const belt = BABYLON.MeshBuilder.CreateCylinder('belt', { diameterTop: 0.56, diameterBottom: 0.58, height: 0.15, tessellation: 10 }, scene);
+        belt.material = matRed; belt.position.y = 0.18; belt.parent = rider;
+        const rHead = BABYLON.MeshBuilder.CreateSphere('rHead', { diameter: 0.48, segments: 10 }, scene);
+        rHead.material = matHorse; rHead.position.y = 1.12; rHead.parent = rider;
+        const brim = BABYLON.MeshBuilder.CreateCylinder('brim', { diameterTop: 1.26, diameterBottom: 1.12, height: 0.07, tessellation: 16 }, scene);
+        brim.material = matHorse; brim.position.y = 1.29; brim.parent = rider;
+        const cape = BABYLON.MeshBuilder.CreateBox('cape', { width: 1.54, height: 0.09, depth: 1.26 }, scene);
         cape.material = matRed; cape.rotation.x = 0.42; cape.position.set(0, 0.72, 0.72); cape.parent = rider;
-
         const armR = BABYLON.MeshBuilder.CreateCylinder('armR', { diameter: 0.18, height: 0.56, tessellation: 8 }, scene);
         armR.material = matHorse; armR.rotation.x = 0.65; armR.position.set(0.38, 0.56, -0.18); armR.parent = rider;
-
-        const whipMesh = BABYLON.MeshBuilder.CreateTorus('whipArc', { diameter: 6.4, thickness: 0.14, tessellation: 24 }, scene);
+        const whipMesh = BABYLON.MeshBuilder.CreateTorus('whipArc', { diameter: 6.4, thickness: 0.14, tessellation: 20 }, scene);
         whipMesh.material = matWhip; whipMesh.rotation.x = Math.PI / 2; whipMesh.position.set(0, 2.35, -1.5); whipMesh.setEnabled(false); whipMesh.parent = root;
 
-        root.getChildMeshes().forEach(m => { if (m !== whipMesh) shadowGen.addShadowCaster(m); });
+        if (shadowGen) root.getChildMeshes().forEach(m => { if (m !== whipMesh) shadowGen.addShadowCaster(m); });
         return { root, legs, rider, cape, armR, whipMesh };
       }
 
       const zorro = createHero();
 
-      // Import sprites PNG
       const fileInput = document.getElementById('sprite-file-input');
       document.getElementById('sprite-pill').addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        let loaded = 0;
-        for (const file of files) {
-          const name = file.name.toLowerCase();
-          const url = URL.createObjectURL(file);
-          const tex = new BABYLON.Texture(url, scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE, () => {
-            if (name.includes('sergent') || name.includes('garcia')) GUARD_TEXS[0] = tex;
-            else if (name.includes('capitaine') || name.includes('monasterio')) GUARD_TEXS[1] = tex;
-            else if (name.includes('soldat') || name.includes('gonzales')) GUARD_TEXS[2] = tex;
-            else GUARD_TEXS[loaded % GUARD_TEXS.length] = tex;
-            loaded++; showToast(`${loaded} sprite(s) PNG chargé(s)`);
-          });
-        }
+        const url = URL.createObjectURL(files[0]);
+        const tex = new BABYLON.Texture(url, scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE, () => {
+          GUARD_TEXS[0] = tex;
+          showToast('Sprite PNG chargé');
+        });
         fileInput.value = '';
       });
 
@@ -615,8 +591,8 @@
       }
 
       const dashes = [];
-      for (let i = 0; i < 36; i++) {
-        const m = BABYLON.MeshBuilder.CreateBox('dash_' + i, { width: 0.38, height: 0.08, depth: 2.7 }, scene);
+      for (let i = 0; i < 32; i++) {
+        const m = BABYLON.MeshBuilder.CreateBox('dash_' + i, { width: 0.36, height: 0.08, depth: 2.6 }, scene);
         m.material = matTrim; dashes.push(m);
       }
       function updateDashes(playerZ) {
@@ -630,33 +606,20 @@
         }
       }
 
-      // Haciendas PBR
       const decors = [];
-      function createHacienda(withTower, side, idx) {
-        const g = new BABYLON.TransformNode('hac_' + idx, scene);
-        const wall = BABYLON.MeshBuilder.CreateBox('w_' + idx, { width: 8.2, height: 5.8, depth: 5.6 }, scene);
-        wall.material = matAdobe; wall.position.y = 2.9; wall.parent = g; shadowGen.addShadowCaster(wall);
-        const roof = BABYLON.MeshBuilder.CreateCylinder('r_' + idx, { diameterTop: 0.4, diameterBottom: 9.8, height: 2.8, tessellation: 4 }, scene);
-        roof.material = matTile; roof.rotation.y = Math.PI / 4; roof.position.y = 7.2; roof.parent = g;
-        const balcony = BABYLON.MeshBuilder.CreateBox('bal_' + idx, { width: 5.6, height: 0.25, depth: 1.15 }, scene);
-        balcony.material = matWood; balcony.position.set(0, 3.6, side * 3.15); balcony.parent = g;
-        const lamp = BABYLON.MeshBuilder.CreateSphere('lamp_' + idx, { diameter: 0.48 }, scene);
-        lamp.material = matLamp; lamp.position.set(side * -3.6, 3.35, side * 3.0); lamp.parent = g;
-        if (withTower) {
-          const tower = BABYLON.MeshBuilder.CreateBox('t_' + idx, { width: 3.0, height: 11.2, depth: 3.0 }, scene);
-          tower.material = matAdobe; tower.position.y = 5.6; tower.parent = g;
-          const spire = BABYLON.MeshBuilder.CreateCylinder('sp_' + idx, { diameterTop: 0.1, diameterBottom: 4.2, height: 3.4, tessellation: 4 }, scene);
-          spire.material = matTile; spire.rotation.y = Math.PI / 4; spire.position.y = 12.9; spire.parent = g;
-        }
-        return g;
-      }
-      for (let i = 0; i < 36; i++) {
+      for (let i = 0; i < 32; i++) {
         const side = i % 2 === 0 ? -1 : 1;
+        const g = new BABYLON.TransformNode('hac_' + i, scene);
+        const wall = BABYLON.MeshBuilder.CreateBox('w_' + i, { width: 8.2, height: 5.8, depth: 5.6 }, scene);
+        wall.material = matAdobe; wall.position.y = 2.9; wall.parent = g;
+        const roof = BABYLON.MeshBuilder.CreateCylinder('r_' + i, { diameterTop: 0.4, diameterBottom: 9.8, height: 2.8, tessellation: 4 }, scene);
+        roof.material = matTile; roof.rotation.y = Math.PI / 4; roof.position.y = 7.2; roof.parent = g;
+        const lamp = BABYLON.MeshBuilder.CreateSphere('lamp_' + i, { diameter: 0.48 }, scene);
+        lamp.material = matLamp; lamp.position.set(side * -3.4, 3.35, side * 3.0); lamp.parent = g;
         const laneOffset = side * (16.8 + (i % 4) * 3.2);
-        const z = -i * 5.0;
-        const mesh = createHacienda(i % 9 === 0, side, i);
-        mesh.position.set(laneOffset, 0, z);
-        decors.push({ mesh, laneOffset, z });
+        const z = -i * 5.2;
+        g.position.set(laneOffset, 0, z);
+        decors.push({ mesh: g, laneOffset, z });
       }
 
       const coins = [], barrels = [], pits = [], guards = [], zorroMarks = [], particles = [];
@@ -664,17 +627,15 @@
 
       function createBarrel(idx) {
         const g = new BABYLON.TransformNode('bar_' + idx, scene);
-        const body = BABYLON.MeshBuilder.CreateCylinder('bb_' + idx, { diameterTop: 1.36, diameterBottom: 1.48, height: 1.56, tessellation: 14 }, scene);
-        body.material = matBarrel; body.position.y = 0.78; body.parent = g; shadowGen.addShadowCaster(body);
-        [0.24, 0.78, 1.32].forEach((hy, hi) => {
-          const hoop = BABYLON.MeshBuilder.CreateTorus('bh_' + idx + '_' + hi, { diameter: 1.46, thickness: 0.08, tessellation: 16 }, scene);
-          hoop.material = matIron; hoop.position.y = hy; hoop.parent = g;
-        });
+        const body = BABYLON.MeshBuilder.CreateCylinder('bb_' + idx, { diameterTop: 1.36, diameterBottom: 1.48, height: 1.56, tessellation: 12 }, scene);
+        body.material = matBarrel; body.position.y = 0.78; body.parent = g;
+        const hoop = BABYLON.MeshBuilder.CreateTorus('bh_' + idx, { diameter: 1.46, thickness: 0.08, tessellation: 14 }, scene);
+        hoop.material = matIron; hoop.position.y = 0.78; hoop.parent = g;
         return g;
       }
       function createCarrot(idx) {
         const g = new BABYLON.TransformNode('car_' + idx, scene);
-        const body = BABYLON.MeshBuilder.CreateCylinder('cb_' + idx, { diameterTop: 0.68, diameterBottom: 0.04, height: 1.35, tessellation: 10 }, scene);
+        const body = BABYLON.MeshBuilder.CreateCylinder('cb_' + idx, { diameterTop: 0.68, diameterBottom: 0.04, height: 1.35, tessellation: 8 }, scene);
         body.material = matCarrot; body.parent = g;
         const leaf = BABYLON.MeshBuilder.CreateCone('cl_' + idx, { diameter: 0.52, height: 0.55 }, scene);
         leaf.material = matLeaf; leaf.position.y = 0.92; leaf.parent = g;
@@ -698,12 +659,12 @@
 
       function spawnSegment(z) {
         const d = DIFFICULTIES[currentDiffKey];
-        if (Math.random() < 0.80) {
+        if (Math.random() < 0.8) {
           const isCarrot = Math.random() < 0.28;
           const off = (Math.random() - 0.5) * 2.8;
           for (let i = 0; i < (isCarrot ? 3 : 4); i++) {
             const cz = z - i * 3.6;
-            const m = isCarrot ? createCarrot(coins.length) : BABYLON.MeshBuilder.CreateCylinder('coin_' + coins.length, { diameter: 1.25, height: 0.18, tessellation: 16 }, scene);
+            const m = isCarrot ? createCarrot(coins.length) : BABYLON.MeshBuilder.CreateCylinder('coin_' + coins.length, { diameter: 1.25, height: 0.18, tessellation: 14 }, scene);
             if (!isCarrot) { m.material = matGold; m.rotation.z = Math.PI / 2; }
             m.position.set(off, 1.35, cz);
             coins.push({ mesh: m, laneOffset: off, z: cz, collected: false, isCarrot });
@@ -719,7 +680,7 @@
             pits.push({ mesh: m, z: z - 6, halfLen: 2.5, isRiver, triggered: false, cleared: false });
           } else if (roll < d.pitChance + d.barrelChance) {
             [-2.8, -1.4, 0, 1.4, 2.8].forEach((off, idx) => {
-              if (idx === 2 && d.key !== 'legende') return;
+              if (idx === 2 && currentDiffKey !== 'legende') return;
               const b = createBarrel(barrels.length); b.position.set(off, 0, z - 6);
               barrels.push({ mesh: b, laneOffset: off, z: z - 6, hit: false, cleared: false });
             });
@@ -735,7 +696,7 @@
       function spawnParticles(pos, count, colorHex) {
         const mat = pbrMat('pt_' + Math.random(), colorHex, 0, 0.3, colorHex);
         for (let i = 0; i < count; i++) {
-          const m = BABYLON.MeshBuilder.CreatePolyhedron('p_' + particles.length, { type: 1, size: 0.24 }, scene);
+          const m = BABYLON.MeshBuilder.CreateBox('p_' + particles.length, { size: 0.32 }, scene);
           m.material = mat; m.position.set(pos.x, pos.y, pos.z);
           particles.push({ mesh: m, vx: (Math.random() - 0.5) * 12, vy: 3 + Math.random() * 9, vz: (Math.random() - 0.5) * 12, life: 0.65 });
         }
@@ -754,10 +715,10 @@
         while (game.coins >= nextCheckpointScore) {
           const m = nextCheckpointScore; nextCheckpointScore += 500;
           const el = document.getElementById('checkpoint-banner');
-          el.textContent = `🎆 CHECKPOINT ${m} PTS !`; el.classList.add('show');
-          setTimeout(() => el.classList.remove('show'), 2100);
+          el.textContent = `CHECKPOINT ${m} PTS !`; el.classList.add('show');
+          setTimeout(() => el.classList.remove('show'), 2000);
           Sound.checkpoint();
-          spawnParticles({ x: 0, y: 9, z: game.posZ - 28 }, 28, '#facc15');
+          spawnParticles({ x: 0, y: 9, z: game.posZ - 28 }, 22, '#facc15');
         }
       }
 
@@ -769,7 +730,6 @@
       function triggerWhip() {
         if (!game.running || game.falling || game.over || game.whipCooldown > 0) return;
         game.whipTimer = 0.24; game.whipCooldown = 0.34; Sound.whip();
-        spawnParticles({ x: game.posX, y: 2.3, z: game.posZ - 2.4 }, 6, '#fef08a');
         const mult = DIFFICULTIES[currentDiffKey].scoreMult;
         let hit = false;
         for (const g of guards) {
@@ -777,14 +737,14 @@
             g.whipped = true; hit = true; g.mesh.setEnabled(false);
             const mark = createZMark(zorroMarks.length); mark.position.set(g.laneOffset, 2.3, g.z);
             zorroMarks.push({ mesh: mark, laneOffset: g.laneOffset, z: g.z, life: 1.35 });
-            spawnParticles({ x: g.laneOffset, y: 2.0, z: g.z }, 10, '#facc15');
+            spawnParticles({ x: g.laneOffset, y: 2.0, z: g.z }, 8, '#facc15');
             addPoints(120 * mult); Sound.zorro();
           }
         }
         if (hit) {
           const zEl = document.getElementById('zorro-center-z');
           zEl.classList.remove('show'); void zEl.offsetWidth; zEl.classList.add('show');
-          setTimeout(() => zEl.classList.remove('show'), 680);
+          setTimeout(() => zEl.classList.remove('show'), 650);
         }
       }
 
@@ -792,17 +752,13 @@
         game.running = false; game.falling = true; game.fallTime = 0;
         game.fallDir = game.velX >= 0 ? 1 : -1; game.fallVelY = reason === 'river' ? 2.5 : 7.5;
         game.fallY = 2.06 + game.posY; game.fallX = 0.1;
-        spawnParticles({ x: game.posX, y: 1.4, z: game.posZ }, 18, '#b45309');
+        spawnParticles({ x: game.posX, y: 1.4, z: game.posZ }, 16, '#b45309');
         Sound.crash();
-        const badge = document.getElementById('gameover-badge');
-        const title = document.getElementById('gameover-title');
-        const desc = document.getElementById('gameover-desc');
-        if (reason === 'river') { badge.textContent = 'Rivière !'; title.textContent = 'BAIN FORCÉ'; desc.textContent = 'Le cheval a glissé dans le cours d’eau.'; }
-        else if (reason === 'pit') { badge.textContent = 'Crevasse !'; title.textContent = 'CHUTE DANS LE TROU'; desc.textContent = 'Il fallait sauter plus tôt pour franchir la crevasse.'; }
-        else { badge.textContent = 'Collision !'; title.textContent = 'CHUTE DE CHEVAL'; desc.textContent = 'Zorro a été éjecté de sa selle après avoir heurté un tonneau.'; }
+        document.getElementById('gameover-badge').textContent = reason === 'river' ? 'Rivière !' : reason === 'pit' ? 'Crevasse !' : 'Collision !';
+        document.getElementById('gameover-title').textContent = reason === 'river' ? 'BAIN FORCÉ' : reason === 'pit' ? 'CHUTE DANS LE TROU' : 'CHUTE DE CHEVAL';
       }
 
-      function resetGame() {
+      resetGameFn = function resetGame() {
         const d = DIFFICULTIES[currentDiffKey];
         game.running = true; game.falling = false; game.over = false; game.fallTime = 0; game.fallX = 0;
         game.whipTimer = 0; game.whipCooldown = 0; game.coins = 0; game.combo = 1; game.comboTimer = 0;
@@ -814,56 +770,38 @@
         document.getElementById('coins-value').textContent = '0';
         document.getElementById('dist-value').textContent = '0 m';
         document.getElementById('combo-badge').classList.remove('active');
-        document.getElementById('checkpoint-banner').classList.remove('show');
-        document.getElementById('zorro-center-z').classList.remove('show');
         updateDashes(0);
-      }
+      };
 
-      const keys = {};
-      window.addEventListener('keydown', (e) => {
-        keys[e.code] = true;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'KeyZ') { Sound.init(); triggerJump(); }
-        if (e.code === 'KeyE' || e.code === 'KeyX') { Sound.init(); triggerWhip(); }
-      });
-      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-      document.getElementById('jump-btn').addEventListener('mousedown', (e) => { e.preventDefault(); Sound.init(); triggerJump(); });
       document.getElementById('jump-btn').addEventListener('touchstart', (e) => { e.preventDefault(); Sound.init(); triggerJump(); }, { passive: false });
-      document.getElementById('whip-btn').addEventListener('mousedown', (e) => { e.preventDefault(); Sound.init(); triggerWhip(); });
       document.getElementById('whip-btn').addEventListener('touchstart', (e) => { e.preventDefault(); Sound.init(); triggerWhip(); }, { passive: false });
 
       canvas.addEventListener('touchstart', (e) => {
         if (!game.running || game.falling || game.over) return;
         e.preventDefault(); Sound.init();
-        const x = e.touches[0].clientX; game.touchLastX = x; game.touchStartX = x; game.touchStartTime = performance.now(); game.touchMoved = false;
+        const x = e.touches[0].clientX;
+        game.touchLastX = x; game.touchStartX = x; game.touchStartTime = performance.now(); game.touchMoved = false;
       }, { passive: false });
+
       canvas.addEventListener('touchmove', (e) => {
         if (!game.running || game.falling || game.over || game.touchLastX === null) return;
         e.preventDefault();
         const x = e.touches[0].clientX;
         if (Math.abs(x - game.touchStartX) > 12) game.touchMoved = true;
-        game.touchSteerX = Math.max(-1, Math.min(1, (x - game.touchLastX) / 14)); game.touchLastX = x;
+        game.touchSteerX = Math.max(-1, Math.min(1, (x - game.touchLastX) / 14));
+        game.touchLastX = x;
       }, { passive: false });
+
       canvas.addEventListener('touchend', (e) => {
         if (!game.running || game.falling || game.over) { game.touchLastX = null; game.touchSteerX = 0; return; }
         const elapsed = performance.now() - game.touchStartTime;
         const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : game.touchStartX;
-        if (!game.touchMoved && elapsed < 260) { if (endX < window.innerWidth * 0.5) triggerWhip(); else triggerJump(); }
+        if (!game.touchMoved && elapsed < 260) {
+          if (endX < window.innerWidth * 0.5) triggerWhip(); else triggerJump();
+        }
         game.touchLastX = null; game.touchSteerX = 0;
       });
 
-      document.getElementById('start-btn').addEventListener('click', () => {
-        Sound.init();
-        document.getElementById('start-overlay').classList.add('hidden');
-        resetGame();
-        setTimeout(() => { document.getElementById('live-hint').style.opacity = '0.25'; }, 5500);
-      });
-      document.getElementById('restart-btn').addEventListener('click', () => {
-        Sound.init();
-        document.getElementById('gameover-overlay').classList.add('hidden');
-        document.getElementById('start-overlay').classList.remove('hidden');
-        game.running = false; game.falling = false; game.over = false;
-      });
       window.addEventListener('resize', () => engine.resize());
       setDifficulty(currentDiffKey);
 
@@ -875,12 +813,8 @@
 
         if (game.running && !game.falling && !game.over) {
           game.speed = Math.min(d.maxSpeed, d.baseSpeed + (-game.posZ) * d.ramp);
-          let ix = game.touchSteerX;
-          if (keys['ArrowLeft'] || keys['KeyA'] || keys['KeyQ']) ix -= 1;
-          if (keys['ArrowRight'] || keys['KeyD']) ix += 1;
-          ix = Math.max(-1, Math.min(1, ix)); game.touchSteerX *= Math.pow(0.02, dt);
-
-          game.velX += (ix * 14.0 - game.velX) * Math.min(1, dt * 9.0);
+          game.touchSteerX *= Math.pow(0.02, dt);
+          game.velX += (game.touchSteerX * 14.0 - game.velX) * Math.min(1, dt * 9.0);
           game.posX = Math.max(-7.5, Math.min(7.5, game.posX + game.velX * dt));
           game.posZ -= game.speed * dt;
 
@@ -896,7 +830,7 @@
           zorro.legs.forEach((l, i) => { l.rotation.x = Math.sin(gallop + (i % 2 ? Math.PI : 0)) * 0.55; });
           zorro.cape.rotation.x = 0.42 + Math.sin(gallop * 1.4) * 0.14;
 
-          while (nextSpawnZ > game.posZ - 155) { spawnSegment(nextSpawnZ); nextSpawnZ -= d.spacingMin + Math.random() * d.spacingRand; }
+          while (nextSpawnZ > game.posZ - 150) { spawnSegment(nextSpawnZ); nextSpawnZ -= d.spacingMin + Math.random() * d.spacingRand; }
 
           for (let i = coins.length - 1; i >= 0; i--) {
             const c = coins[i]; const p = worldToTrackSpace(c.laneOffset, c.z, game.posZ);
@@ -934,7 +868,6 @@
           for (let i = guards.length - 1; i >= 0; i--) {
             const g = guards[i]; const p = worldToTrackSpace(g.laneOffset, g.z, game.posZ);
             g.mesh.position.set(p.x, 0, g.z);
-            if (!g.whipped) g.mesh.position.y = Math.sin(time * 5 + i) * 0.14;
             if (g.z > game.posZ + 14) { g.mesh.dispose(); guards.splice(i, 1); }
           }
 
@@ -955,7 +888,7 @@
             game.over = true;
             document.getElementById('final-coins').textContent = game.coins.toLocaleString('fr-FR');
             document.getElementById('final-dist').textContent = Math.max(0, Math.floor(-game.posZ)) + ' m';
-            document.getElementById('gameover-overlay').classList.remove('hidden');
+            gameoverOverlay.classList.remove('hidden');
           }
         } else if (!game.over) {
           game.posZ -= 12 * dt; game.posX = 0;
@@ -965,25 +898,23 @@
         for (let i = particles.length - 1; i >= 0; i--) {
           const pt = particles[i]; pt.life -= dt; pt.vy -= 12 * dt;
           pt.mesh.position.x += pt.vx * dt; pt.mesh.position.y += pt.vy * dt; pt.mesh.position.z += pt.vz * dt;
-          pt.mesh.rotation.x += 5 * dt; pt.mesh.rotation.y += 4 * dt;
           if (pt.life <= 0) { pt.mesh.dispose(); particles.splice(i, 1); }
         }
 
         updateDashes(game.posZ);
         const curveAhead = getPathCenterX(game.posZ - 22) - getPathCenterX(game.posZ);
         camera.position.x += (game.posX * 0.35 + curveAhead * 0.22 - camera.position.x) * Math.min(1, dt * 7);
-        camera.position.y += ((game.falling ? 3.8 : 5.4 + game.posY * 0.35) - camera.position.y) * Math.min(1, dt * 8);
-        camera.position.z = game.posZ + 9.4;
-        camera.setTarget(new BABYLON.Vector3(game.posX * 0.25 + curveAhead * 0.38, game.falling ? 1.1 : 2.1, game.posZ - 14));
+        camera.position.y += ((game.falling ? 3.8 : 5.6 + game.posY * 0.35) - camera.position.y) * Math.min(1, dt * 8);
+        camera.position.z = game.posZ + 9.8;
+        camera.setTarget(new BABYLON.Vector3(game.posX * 0.25 + curveAhead * 0.38, game.falling ? 1.1 : 2.0, game.posZ - 14));
 
         groundMesh.position.z = game.posZ - 80;
         dynGroundTex.vOffset = -(game.posZ - 80) * 0.025;
         dynGroundTex.uOffset = -getPathTangentAngle(game.posZ) * 0.45;
         sunMesh.position.set(24 - curveAhead * 0.3, 24, game.posZ - 155);
-        ridgeMeshes.forEach((h, idx) => h.position.set((idx - 5) * 34 + game.posX * 0.15, h.position.y, game.posZ - 195));
 
         for (const dc of decors) {
-          if (dc.z > game.posZ + 22) dc.z = game.posZ - 165 - Math.random() * 25;
+          if (dc.z > game.posZ + 22) dc.z = game.posZ - 155 - Math.random() * 25;
           const p = worldToTrackSpace(dc.laneOffset, dc.z, game.posZ);
           dc.mesh.position.set(p.x, 0, dc.z);
         }

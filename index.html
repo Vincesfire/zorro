@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zorro — La Piste de l'Ouest (3D Anime Cel-Shaded)</title>
+  <title>Zorro — Hommage 3D Crépuscule de Los Angeles</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +17,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #2b1024;
+      background: #241126;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #1c1917;
     }
@@ -44,11 +44,11 @@
       gap: 12px;
     }
     .stat-card {
-      background: rgba(255, 247, 237, 0.92);
-      border: 3px solid #9a3412;
+      background: rgba(255, 248, 235, 0.93);
+      border: 3px solid #8c2d19;
       border-radius: 16px;
       padding: 8px 16px;
-      box-shadow: 0 6px 16px rgba(28, 25, 23, 0.28);
+      box-shadow: 0 6px 16px rgba(20, 12, 18, 0.32);
       backdrop-filter: blur(6px);
     }
     .stat-label {
@@ -56,7 +56,7 @@
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 1.2px;
-      color: #9a3412;
+      color: #8c2d19;
     }
     .stat-value { font-size: 24px; font-weight: 900; color: #1c1917; }
     #coins-value { color: #b45309; }
@@ -77,7 +77,7 @@
       transform: translate(-50%, -20px) scale(0.92);
       z-index: 20;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(28, 25, 23, 0.95), rgba(154, 52, 18, 0.95));
+      background: linear-gradient(135deg, rgba(28, 20, 26, 0.96), rgba(140, 45, 25, 0.96));
       border: 3px solid #facc15;
       color: #fef08a;
       padding: 12px 26px;
@@ -86,7 +86,7 @@
       font-weight: 900;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      box-shadow: 0 12px 32px rgba(28, 25, 23, 0.45);
+      box-shadow: 0 12px 32px rgba(20, 12, 18, 0.45);
       opacity: 0;
       transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
       white-space: nowrap;
@@ -121,7 +121,7 @@
     .bottom-center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .bottom-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
     #speed-card {
-      background: rgba(28, 25, 23, 0.9);
+      background: rgba(28, 20, 26, 0.9);
       color: #fbbf24;
       border: 2px solid #fbbf24;
       border-radius: 14px;
@@ -131,7 +131,7 @@
     }
     .pill-btn {
       pointer-events: auto;
-      background: rgba(28, 25, 23, 0.86);
+      background: rgba(28, 20, 26, 0.88);
       color: #fef3c7;
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       border-radius: 999px;
@@ -143,7 +143,7 @@
     }
     .pill-btn:hover { border-color: #facc15; color: #fef08a; }
     .hud-hint {
-      background: rgba(28, 25, 23, 0.78);
+      background: rgba(28, 20, 26, 0.82);
       color: #fef3c7;
       padding: 7px 14px;
       border-radius: 999px;
@@ -174,24 +174,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(28, 25, 23, 0.68);
+      background: rgba(24, 14, 22, 0.72);
       padding: 20px;
     }
     .overlay.hidden { display: none; }
     .panel {
-      max-width: 520px;
+      max-width: 530px;
       width: 100%;
       background: #fffbeb;
-      border: 4px solid #9a3412;
+      border: 4px solid #8c2d19;
       border-radius: 24px;
       padding: 24px 22px;
       text-align: center;
-      box-shadow: 0 12px 0 rgba(28, 25, 23, 0.35);
+      box-shadow: 0 12px 0 rgba(24, 14, 22, 0.4);
     }
     .badge {
       display: inline-block;
       background: #ffedd5;
-      color: #9a3412;
+      color: #8c2d19;
       font-size: 11px;
       font-weight: 900;
       letter-spacing: 1.4px;
@@ -211,22 +211,40 @@
     .diff-btn {
       background: #fef3c7; border: 2px solid #d6d3d1; border-radius: 14px; padding: 9px 6px; cursor: pointer; text-align: center;
     }
-    .diff-btn.active { background: #fed7aa; border-color: #9a3412; box-shadow: 0 3px 0 #7c2d12; }
+    .diff-btn.active { background: #fed7aa; border-color: #8c2d19; box-shadow: 0 3px 0 #7c2d12; }
     .diff-name { display: block; font-size: 12.5px; font-weight: 900; color: #1c1917; }
-    .diff-mult { display: block; font-size: 10.5px; font-weight: 800; color: #9a3412; margin-top: 2px; }
+    .diff-mult { display: block; font-size: 10.5px; font-weight: 800; color: #8c2d19; margin-top: 2px; }
     .diff-desc { margin-top: 7px; font-size: 11.5px; color: #57534e; font-weight: 600; text-align: center; }
     .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 16px; }
     .ctrl-box { background: #fef3c7; border: 2px solid #d6d3d1; border-radius: 14px; padding: 9px 12px; }
-    .ctrl-box strong { display: block; font-size: 11.5px; color: #9a3412; margin-bottom: 3px; text-transform: uppercase; }
+    .ctrl-box strong { display: block; font-size: 11.5px; color: #8c2d19; margin-bottom: 3px; text-transform: uppercase; }
     .ctrl-box span { font-size: 11.5px; color: #44403c; line-height: 1.35; display: block; }
     .btn-primary {
       width: 100%; padding: 15px 20px; border: none; border-radius: 14px; font-size: 16px; font-weight: 900;
       letter-spacing: 0.6px; text-transform: uppercase; color: #fff; cursor: pointer;
-      background: linear-gradient(135deg, #b91c1c, #ea580c); box-shadow: 0 6px 0 #7c2d12;
+      background: linear-gradient(135deg, #a61c1c, #d97706); box-shadow: 0 6px 0 #7c2d12;
     }
     .score-summary { display: flex; justify-content: space-around; background: #ffedd5; border-radius: 14px; padding: 14px; margin-bottom: 20px; }
     .score-summary div span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #78716c; }
     .score-summary div strong { font-size: 22px; font-weight: 900; color: #1c1917; }
+    #status-toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(28, 20, 26, 0.9);
+      color: #fef08a;
+      border: 1.5px solid #facc15;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #status-toast.show { opacity: 1; }
     @media (max-width: 680px) { .hud-hint { display: none; } #whip-btn, #jump-btn { padding: 13px 18px; font-size: 14px; } }
     @media (max-width: 520px) { .diff-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
@@ -234,6 +252,7 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <input id="sprite-file-input" type="file" accept="image/*" multiple />
+  <div id="status-toast"></div>
   <div id="checkpoint-banner">🎆 CHECKPOINT 500 PTS !</div>
   <div id="zorro-center-z">Z</div>
 
@@ -254,7 +273,7 @@
       <div class="bottom-side"><button id="whip-btn" type="button">⚡ FOUET</button></div>
       <div class="bottom-center">
         <div class="hud-hint" id="live-hint">
-          <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les gardes (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
+          <b>Espace / ↑</b> : Sauter · <b>E / X</b> : Fouetter les patrouilles (<b>Z +120 pts</b>) · Carottes = <b>+80 pts</b>
         </div>
         <div class="bottom-left">
           <div id="speed-card"><span id="speed-value">45</span> km/h</div>
@@ -268,10 +287,10 @@
 
   <div class="overlay" id="start-overlay">
     <div class="panel">
-      <div class="badge">3D Anime Cel-Shaded · Chronicles</div>
-      <h1>ZORRO — LA PISTE DE L'OUEST</h1>
+      <div class="badge">Hommage 3D · Crépuscule de Los Angeles</div>
+      <h1>ZORRO — LA PISTE DU CRÉPUSCULE</h1>
       <p class="subtitle">
-        Rendu <b>3D style anime</b> avec contours sombres, ombrage cel-shaded et personnages 2D intégrés. Saute les <b>tonneaux</b>, <b>crevasses</b> et <b>rivières</b>, et fouette <b>Garcia, Monasterio &amp; Gonzales</b> !
+        Hommage 3D stylisé aux codes visuels de la série : arcades <i>adobe</i>, clochers, cape doublée écarlate et patrouilles en uniforme. Saute les <b>tonneaux</b>, <b>crevasses</b> et <b>rivières</b>, et laisse ton <b>Z</b>.
       </p>
       <div class="diff-section">
         <div class="diff-title"><span>Niveau de difficulté</span><span id="diff-badge-mult" style="color:#b45309;">×1.2 pts</span></div>
@@ -295,7 +314,7 @@
     <div class="panel">
       <div class="badge" style="background:#fee2e2;color:#b91c1c;" id="gameover-badge">Collision !</div>
       <h1 id="gameover-title">CHUTE DE CHEVAL</h1>
-      <p class="subtitle" id="gameover-desc">Zorro a été éjecté de sa selle !</p>
+      <p class="subtitle" id="gameover-desc">Zorro a été éjecté de sa selle après avoir heurté un obstacle.</p>
       <div class="score-summary">
         <div><span>Points</span><strong id="final-coins" style="color:#b45309;">0</strong></div>
         <div><span>Distance</span><strong id="final-dist">0 m</strong></div>
@@ -307,16 +326,28 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
-      if (typeof THREE === 'undefined') { alert("Three.js indisponible."); return; }
+      if (typeof THREE === 'undefined') {
+        alert("Three.js n'a pas pu être chargé. Vérifie ta connexion.");
+        return;
+      }
 
       const DIFFICULTIES = {
-        recrue:  { key: 'recrue',  label: 'Recrue',  baseSpeed: 21, maxSpeed: 31, ramp: 0.006, barrelChance: 0.50, pitChance: 0.14, guardChance: 0.48, spacingMin: 25, spacingRand: 9, pathAmpX: 3.4, scoreMult: 1.0, desc: 'Galop tranquille : vitesse modérée et virages doux.' },
-        pilote:  { key: 'pilote',  label: 'Pilote',  baseSpeed: 27, maxSpeed: 41, ramp: 0.009, barrelChance: 0.66, pitChance: 0.22, guardChance: 0.60, spacingMin: 21, spacingRand: 7, pathAmpX: 4.5, scoreMult: 1.2, desc: 'Équilibre idéal : galop soutenu et larges barrages de tonneaux.' },
-        as:      { key: 'as',      label: 'As',      baseSpeed: 34, maxSpeed: 52, ramp: 0.012, barrelChance: 0.78, pitChance: 0.28, guardChance: 0.70, spacingMin: 17, spacingRand: 5, pathAmpX: 5.4, scoreMult: 1.5, desc: 'Haute voltige : galop rapide et courbes marquées.' },
-        legende: { key: 'legende', label: 'Légende', baseSpeed: 41, maxSpeed: 62, ramp: 0.015, barrelChance: 0.90, pitChance: 0.34, guardChance: 0.80, spacingMin: 14, spacingRand: 4, pathAmpX: 6.2, scoreMult: 2.0, desc: 'Mode extrême : vitesse fulgurante et points doublés.' }
+        recrue:  { key: 'recrue',  label: 'Recrue',  baseSpeed: 21, maxSpeed: 31, ramp: 0.006, barrelChance: 0.50, pitChance: 0.14, guardChance: 0.50, spacingMin: 25, spacingRand: 9, pathAmpX: 3.4, scoreMult: 1.0, desc: 'Galop tranquille : vitesse modérée et virages doux.' },
+        pilote:  { key: 'pilote',  label: 'Pilote',  baseSpeed: 27, maxSpeed: 41, ramp: 0.009, barrelChance: 0.66, pitChance: 0.22, guardChance: 0.62, spacingMin: 21, spacingRand: 7, pathAmpX: 4.5, scoreMult: 1.2, desc: 'Équilibre idéal : galop soutenu et larges barrages de tonneaux.' },
+        as:      { key: 'as',      label: 'As',      baseSpeed: 34, maxSpeed: 52, ramp: 0.012, barrelChance: 0.78, pitChance: 0.28, guardChance: 0.72, spacingMin: 17, spacingRand: 5, pathAmpX: 5.4, scoreMult: 1.5, desc: 'Haute voltige : galop rapide et courbes marquées.' },
+        legende: { key: 'legende', label: 'Légende', baseSpeed: 41, maxSpeed: 62, ramp: 0.015, barrelChance: 0.90, pitChance: 0.34, guardChance: 0.82, spacingMin: 14, spacingRand: 4, pathAmpX: 6.2, scoreMult: 2.0, desc: 'Mode extrême : vitesse fulgurante et points doublés.' }
       };
       const DIFF_ORDER = ['recrue', 'pilote', 'as', 'legende'];
       let currentDiffKey = 'pilote';
+
+      const toastEl = document.getElementById('status-toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
 
       function setDifficulty(key) {
         if (!DIFFICULTIES[key]) return;
@@ -328,9 +359,11 @@
         document.getElementById('diff-pill').textContent = `Niveau · ${d.label}`;
       }
       document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => setDifficulty(b.dataset.diff)));
-      document.getElementById('diff-pill').addEventListener('click', () => setDifficulty(DIFF_ORDER[(DIFF_ORDER.indexOf(currentDiffKey) + 1) % DIFF_ORDER.length]));
+      document.getElementById('diff-pill').addEventListener('click', () => {
+        setDifficulty(DIFF_ORDER[(DIFF_ORDER.indexOf(currentDiffKey) + 1) % DIFF_ORDER.length]);
+      });
 
-      // Audio
+      // Audio léger
       const Sound = {
         ctx: null,
         init() {
@@ -360,7 +393,7 @@
         crash() { this.tone(160, 34, 0.42, 'sawtooth', 0.22); }
       };
 
-      // Renderer & Ciel Anime
+      // Renderer & Ciel crépuscule de Los Angeles
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -370,36 +403,36 @@
       skyCanvas.width = 2; skyCanvas.height = 256;
       const sctx = skyCanvas.getContext('2d');
       const sg = sctx.createLinearGradient(0, 0, 0, 256);
-      sg.addColorStop(0.0, '#2b1024');
-      sg.addColorStop(0.35, '#9a3412');
-      sg.addColorStop(0.70, '#f59e0b');
-      sg.addColorStop(1.0, '#fef3c7');
+      sg.addColorStop(0.0, '#231029');
+      sg.addColorStop(0.36, '#7c2d36');
+      sg.addColorStop(0.70, '#d97736');
+      sg.addColorStop(1.0, '#fde68a');
       sctx.fillStyle = sg; sctx.fillRect(0, 0, 2, 256);
 
       const scene = new THREE.Scene();
       scene.background = new THREE.CanvasTexture(skyCanvas);
-      scene.fog = new THREE.FogExp2(0xfdba74, 0.0052);
+      scene.fog = new THREE.FogExp2(0xe69f67, 0.005);
 
       const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 240);
-      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x7c2d12, 1.15));
-      const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
-      sunLight.position.set(26, 40, -24);
+      scene.add(new THREE.HemisphereLight(0xfff1dc, 0x6e2b1d, 1.15));
+      const sunLight = new THREE.DirectionalLight(0xffe7c2, 1.35);
+      sunLight.position.set(28, 38, -26);
       scene.add(sunLight);
 
-      // Rampe Cel-Shaded (3 paliers manga)
+      // Rampe toon 3 paliers + contours discrets
       const rampCanvas = document.createElement('canvas');
       rampCanvas.width = 4; rampCanvas.height = 1;
       const rctx = rampCanvas.getContext('2d');
-      ['#52525b', '#a1a1aa', '#e4e4e7', '#ffffff'].forEach((col, i) => { rctx.fillStyle = col; rctx.fillRect(i, 0, 1, 1); });
+      ['#4a444d', '#9a909b', '#d9cfc9', '#fffaf2'].forEach((col, i) => { rctx.fillStyle = col; rctx.fillRect(i, 0, 1, 1); });
       const toonRamp = new THREE.CanvasTexture(rampCanvas);
       toonRamp.minFilter = THREE.NearestFilter; toonRamp.magFilter = THREE.NearestFilter;
 
       function toonMat(color, side = THREE.FrontSide) {
         return new THREE.MeshToonMaterial({ color, gradientMap: toonRamp, side });
       }
-      const outlineMat = new THREE.MeshBasicMaterial({ color: 0x161218, side: THREE.BackSide });
+      const outlineMat = new THREE.MeshBasicMaterial({ color: 0x1a131c, side: THREE.BackSide });
 
-      function addOutlined(parent, geo, mat, scaleOutline = 1.055) {
+      function addOutlined(parent, geo, mat, scaleOutline = 1.045) {
         const mesh = new THREE.Mesh(geo, mat);
         const outline = new THREE.Mesh(geo, outlineMat);
         outline.scale.setScalar(scaleOutline);
@@ -408,13 +441,13 @@
         return mesh;
       }
 
-      // Sol hybride 2D anime
+      // Sol adobe & terre battue
       const gCanvas = document.createElement('canvas');
       gCanvas.width = 512; gCanvas.height = 512;
       const gctx = gCanvas.getContext('2d');
-      gctx.fillStyle = '#d97706'; gctx.fillRect(0, 0, 512, 512);
-      gctx.fillStyle = '#b45309'; gctx.fillRect(148, 0, 216, 512);
-      gctx.fillStyle = '#fbbf24'; gctx.fillRect(140, 0, 10, 512); gctx.fillRect(362, 0, 10, 512);
+      gctx.fillStyle = '#cf8448'; gctx.fillRect(0, 0, 512, 512);
+      gctx.fillStyle = '#a85a2a'; gctx.fillRect(148, 0, 216, 512);
+      gctx.fillStyle = '#f3d5a5'; gctx.fillRect(140, 0, 10, 512); gctx.fillRect(362, 0, 10, 512);
       const groundTex = new THREE.CanvasTexture(gCanvas);
       groundTex.wrapS = THREE.RepeatWrapping; groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(3, 12);
       const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(240, 280), new THREE.MeshLambertMaterial({ map: groundTex }));
@@ -423,48 +456,41 @@
 
       const sunGroup = new THREE.Group();
       sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(11, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false })));
-      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(17, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.24, fog: false })));
+      sunGroup.add(new THREE.Mesh(new THREE.SphereGeometry(17, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfdba74, transparent: true, opacity: 0.22, fog: false })));
       scene.add(sunGroup);
 
-      // Portraits 2D Anime des gardes (avec override PNG)
-      const customSprites = { garcia: null, monasterio: null, gonzales: null };
-      function createGuardAnimeTexture(character) {
+      // Portraits hommage des patrouilles (avec override PNG)
+      function createPatrolTexture(role) {
         const c = document.createElement('canvas');
         c.width = 256; c.height = 336;
         const ctx = c.getContext('2d');
         const cfg = {
-          garcia:     { title: 'GARCIA',     coat: '#1d4ed8', fringe: '#dc2626', skin: '#f5be9d', beard: true,  w: 1.16, stern: false },
-          monasterio: { title: 'MONASTERIO', coat: '#1e3a8a', fringe: '#b91c1c', skin: '#eab396', beard: true,  w: 0.94, stern: true  },
-          gonzales:   { title: 'GONZALES',   coat: '#2563eb', fringe: '#ef4444', skin: '#ecb08f', beard: false, w: 1.02, stern: false }
-        }[character];
+          sergent:  { title: 'SERGENT',   coat: '#1e3a8a', trim: '#dc2626', skin: '#f2be9d', beard: true,  w: 1.14, stern: false },
+          capitaine: { title: 'CAPITAINE', coat: '#172554', trim: '#b91c1c', skin: '#e6b194', beard: true,  w: 0.96, stern: true  },
+          soldat:   { title: 'SOLDAT',    coat: '#2563eb', trim: '#ef4444', skin: '#e9b090', beard: false, w: 1.02, stern: false }
+        }[role];
 
-        // Veste bleu roi cel-shaded
-        ctx.fillStyle = cfg.coat; ctx.strokeStyle = '#141218'; ctx.lineWidth = 6;
+        ctx.fillStyle = cfg.coat; ctx.strokeStyle = '#1a131c'; ctx.lineWidth = 6;
         ctx.beginPath();
         ctx.moveTo(28, 298); ctx.quadraticCurveTo(38, 224, 90, 212); ctx.lineTo(166, 212);
         ctx.quadraticCurveTo(218, 224, 228, 298); ctx.closePath();
         ctx.fill(); ctx.stroke();
 
-        // Épaulettes rouges
-        ctx.fillStyle = cfg.fringe;
+        ctx.fillStyle = cfg.trim;
         for (let i = 0; i < 6; i++) { ctx.fillRect(36 + i * 8, 212, 6, 28); ctx.fillRect(172 + i * 8, 212, 6, 28); }
-        // Baudrier
-        ctx.strokeStyle = '#f3f4f6'; ctx.lineWidth = 16;
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 15;
         ctx.beginPath(); ctx.moveTo(160, 214); ctx.lineTo(74, 298); ctx.stroke();
 
-        // Visage anime
         ctx.save(); ctx.translate(128, 156); ctx.scale(cfg.w, 1);
-        ctx.fillStyle = cfg.skin; ctx.strokeStyle = '#141218'; ctx.lineWidth = 5;
+        ctx.fillStyle = cfg.skin; ctx.strokeStyle = '#1a131c'; ctx.lineWidth = 5;
         ctx.beginPath(); ctx.ellipse(0, 0, 38, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        // Grands yeux anime + reflets
-        ctx.fillStyle = '#141218';
-        ctx.beginPath(); ctx.ellipse(110, 152, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.ellipse(146, 152, 6.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a131c';
+        ctx.beginPath(); ctx.ellipse(110, 152, 6, 8, 0, 0, Math.PI * 2); ctx.ellipse(146, 152, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(112, 149, 2.8, 0, Math.PI * 2); ctx.arc(148, 149, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(112, 149, 2.5, 0, Math.PI * 2); ctx.arc(148, 149, 2.5, 0, Math.PI * 2); ctx.fill();
 
-        // Sourcils & moustache
         ctx.strokeStyle = '#291d18'; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(96, cfg.stern ? 133 : 138); ctx.lineTo(121, 140); ctx.moveTo(160, cfg.stern ? 133 : 138); ctx.lineTo(135, 140); ctx.stroke();
         ctx.fillStyle = '#291d18';
@@ -473,14 +499,12 @@
           ctx.beginPath(); ctx.moveTo(96, 152); ctx.lineTo(102, 198); ctx.quadraticCurveTo(128, 212, 154, 198); ctx.lineTo(160, 152); ctx.closePath(); ctx.fill();
         }
 
-        // Chapeau plat
         ctx.fillStyle = '#111827';
         ctx.beginPath(); ctx.ellipse(128, 118, 84, 13, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.roundRect(86, 60, 84, 58, 10); ctx.fill();
         ctx.fillStyle = '#e5e7eb'; ctx.fillRect(87, 102, 82, 11);
 
-        // Cartouche
-        ctx.fillStyle = 'rgba(28, 25, 23, 0.88)'; ctx.beginPath(); ctx.roundRect(40, 294, 176, 30, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(28, 20, 26, 0.88)'; ctx.beginPath(); ctx.roundRect(40, 294, 176, 30, 8); ctx.fill();
         ctx.fillStyle = '#fef08a'; ctx.font = '900 17px "Segoe UI", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(cfg.title, 128, 310);
 
@@ -488,16 +512,15 @@
         return tex;
       }
 
-      const GUARD_MATS = ['garcia', 'monasterio', 'gonzales'].map(n => new THREE.SpriteMaterial({ map: createGuardAnimeTexture(n), transparent: true }));
+      const GUARD_MATS = ['sergent', 'capitaine', 'soldat'].map(n => new THREE.SpriteMaterial({ map: createPatrolTexture(n), transparent: true }));
 
-      // Zorro & Tornado (proportions anime + outlines)
       function createHorseLeg() {
         const pivot = new THREE.Group();
-        addOutlined(pivot, new THREE.CylinderGeometry(0.15, 0.10, 0.96, 10), toonMat(0x18181f), 1.08);
+        addOutlined(pivot, new THREE.CylinderGeometry(0.15, 0.10, 0.96, 10), toonMat(0x18181f), 1.07);
         return pivot;
       }
 
-      function createZorro3DAnime() {
+      function createHeroHommage3D() {
         const root = new THREE.Group();
         const horse = new THREE.Group();
 
@@ -507,16 +530,16 @@
         const capeOuterMat = toonMat(0x141418, THREE.DoubleSide);
         const goldMat = toonMat(0xfacc15);
 
-        const barrel = addOutlined(horse, new THREE.CapsuleGeometry(0.46, 1.35, 8, 12), bodyMat, 1.05);
+        const barrel = addOutlined(horse, new THREE.CapsuleGeometry(0.46, 1.35, 8, 12), bodyMat, 1.045);
         barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 1.48, 0);
 
-        const neck = addOutlined(horse, new THREE.CylinderGeometry(0.22, 0.36, 1.05, 10), bodyMat, 1.06);
+        const neck = addOutlined(horse, new THREE.CylinderGeometry(0.22, 0.36, 1.05, 10), bodyMat, 1.055);
         neck.position.set(0, 2.08, -1.05); neck.rotation.x = 0.55;
 
-        const head = addOutlined(horse, new THREE.BoxGeometry(0.34, 0.38, 0.88), bodyMat, 1.06);
+        const head = addOutlined(horse, new THREE.BoxGeometry(0.34, 0.38, 0.88), bodyMat, 1.055);
         head.position.set(0, 2.42, -1.62); head.rotation.x = 0.32;
 
-        const tail = addOutlined(horse, new THREE.ConeGeometry(0.18, 1.15, 8), bodyMat, 1.06);
+        const tail = addOutlined(horse, new THREE.ConeGeometry(0.18, 1.15, 8), bodyMat, 1.055);
         tail.position.set(0, 1.25, 1.52); tail.rotation.x = 0.65;
 
         const legs = [];
@@ -531,11 +554,11 @@
         const rider = new THREE.Group();
         rider.position.set(0, 1.98, 0.05);
 
-        addOutlined(rider, new THREE.CylinderGeometry(0.30, 0.25, 0.74, 12), bodyMat, 1.06).position.set(0, 0.45, 0);
+        addOutlined(rider, new THREE.CylinderGeometry(0.30, 0.25, 0.74, 12), bodyMat, 1.055).position.set(0, 0.45, 0);
         const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.29, 0.14, 12), redMat);
         belt.position.set(0, 0.16, 0); rider.add(belt);
 
-        const rHead = addOutlined(rider, new THREE.SphereGeometry(0.24, 12, 12), bodyMat, 1.06);
+        const rHead = addOutlined(rider, new THREE.SphereGeometry(0.24, 12, 12), bodyMat, 1.055);
         rHead.position.set(0, 1.08, 0);
 
         const brim = addOutlined(rider, new THREE.CylinderGeometry(0.62, 0.64, 0.06, 18), bodyMat, 1.04);
@@ -559,28 +582,40 @@
         return { root, horse, legs, rider, cape, tail, whipLeft, whipRight };
       }
 
-      const zorro = createZorro3DAnime();
+      const zorro = createHeroHommage3D();
 
-      // Chargement PNG optionnel
+      // Chargement PNG optionnel avec retour visuel
       const fileInput = document.getElementById('sprite-file-input');
       document.getElementById('sprite-pill').addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
-        for (const file of e.target.files || []) {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let loaded = 0;
+        for (const file of files) {
           const name = file.name.toLowerCase();
           const url = URL.createObjectURL(file);
           const img = new Image();
           img.onload = () => {
             const tex = new THREE.Texture(img); tex.needsUpdate = true;
             const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-            if (name.includes('garcia')) GUARD_MATS[0] = mat;
-            else if (name.includes('monasterio')) GUARD_MATS[1] = mat;
-            else if (name.includes('gonzales')) GUARD_MATS[2] = mat;
+            if (name.includes('sergent') || name.includes('garcia')) GUARD_MATS[0] = mat;
+            else if (name.includes('capitaine') || name.includes('monasterio')) GUARD_MATS[1] = mat;
+            else if (name.includes('soldat') || name.includes('gonzales')) GUARD_MATS[2] = mat;
+            else GUARD_MATS[loaded % GUARD_MATS.length] = mat;
+            loaded++;
+            showToast(`${loaded} sprite(s) PNG chargé(s)`);
+            URL.revokeObjectURL(url);
+          };
+          img.onerror = () => {
+            showToast(`Erreur de lecture : ${file.name}`);
+            URL.revokeObjectURL(url);
           };
           img.src = url;
         }
+        fileInput.value = '';
       });
 
-      // Circuit sinueux centré (ligne centrale & Zorro toujours au milieu)
+      // Courbe centrée
       function getPathCenterX(z) {
         const amp = DIFFICULTIES[currentDiffKey].pathAmpX;
         return Math.sin(z * 0.018) * amp + Math.cos(z * 0.0075) * (amp * 0.55);
@@ -611,35 +646,51 @@
         }
       }
 
-      // Décors 3D cel-shaded
+      // Décors hommage : murs adobe, tuiles terre cuite & clochers
       const decors = [];
-      for (let i = 0; i < 40; i++) {
+      const adobeMat = toonMat(0xf3dec1);
+      const tileMat = toonMat(0xb4532a);
+      const bellMat = toonMat(0xd97706);
+
+      function createHaciendaBlock(withTower) {
+        const g = new THREE.Group();
+        const wall = addOutlined(g, new THREE.BoxGeometry(7.5, 6.2, 5.2), adobeMat, 1.03);
+        wall.position.y = 3.1;
+        const roof = addOutlined(g, new THREE.ConeGeometry(6.2, 2.8, 4), tileMat, 1.03);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 7.5;
+        if (withTower) {
+          const tower = addOutlined(g, new THREE.BoxGeometry(2.6, 11.5, 2.6), adobeMat, 1.03);
+          tower.position.set(0, 5.75, 0);
+          const spire = addOutlined(g, new THREE.ConeGeometry(2.3, 3.2, 4), bellMat, 1.03);
+          spire.rotation.y = Math.PI / 4;
+          spire.position.set(0, 13.0, 0);
+        }
+        return g;
+      }
+
+      for (let i = 0; i < 36; i++) {
         const side = i % 2 === 0 ? -1 : 1;
-        const isMesa = i % 4 === 0;
-        const mesh = isMesa
-          ? addOutlined(new THREE.Group(), new THREE.CylinderGeometry(3.5, 6.2, 11 + (i % 6) * 2, 7), toonMat(0x9a3412), 1.04)
-          : addOutlined(new THREE.Group(), new THREE.CylinderGeometry(0.28, 0.36, 3.8, 7), toonMat(0x15803d), 1.08);
-        if (isMesa) mesh.children[0].position.y = 5.2; else mesh.children[0].position.y = 1.9;
-        const z = -i * 4.5;
-        const laneOffset = side * (isMesa ? 22 + (i % 5) * 3 : 12.5 + (i % 4) * 2);
+        const mesh = createHaciendaBlock(i % 9 === 0);
+        const z = -i * 5.0;
+        const laneOffset = side * (16.5 + (i % 4) * 3.2);
         mesh.position.set(laneOffset, 0, z);
         scene.add(mesh);
         decors.push({ mesh, laneOffset, z });
       }
 
-      // Entités
       const coins = [], barrels = [], pits = [], guards = [], zorroMarks = [], particles = [];
       let nextSpawnZ = -26, nextCheckpointScore = 500;
 
       function createBarrelAnime() {
         const g = new THREE.Group();
-        const body = addOutlined(g, new THREE.CylinderGeometry(0.68, 0.75, 1.55, 10), toonMat(0x92400e), 1.07);
+        const body = addOutlined(g, new THREE.CylinderGeometry(0.68, 0.75, 1.55, 10), toonMat(0x92400e), 1.06);
         body.position.y = 0.78;
         return g;
       }
       function createCarrotAnime() {
         const g = new THREE.Group();
-        const body = addOutlined(g, new THREE.ConeGeometry(0.34, 1.4, 8), toonMat(0xf97316), 1.08);
+        const body = addOutlined(g, new THREE.ConeGeometry(0.34, 1.4, 8), toonMat(0xf97316), 1.07);
         body.rotation.x = Math.PI; body.position.y = 0.1;
         return g;
       }
@@ -659,7 +710,7 @@
           const off = (Math.random() - 0.5) * 2.8;
           for (let i = 0; i < (isCarrot ? 3 : 4); i++) {
             const cz = z - i * 3.6;
-            const m = isCarrot ? createCarrotAnime() : addOutlined(new THREE.Group(), new THREE.CylinderGeometry(0.65, 0.65, 0.16, 12), toonMat(0xfacc15), 1.08);
+            const m = isCarrot ? createCarrotAnime() : addOutlined(new THREE.Group(), new THREE.CylinderGeometry(0.65, 0.65, 0.16, 12), toonMat(0xfacc15), 1.07);
             if (!isCarrot) m.children[0].rotation.x = Math.PI / 2;
             m.position.set(off, 1.35, cz);
             scene.add(m);
@@ -696,7 +747,6 @@
         }
       }
 
-      // Jeu
       const game = {
         running: false, falling: false, over: false, fallTime: 0, fallDir: 1, fallVelY: 0, fallY: 1.98, fallX: 0,
         whipTimer: 0, whipCooldown: 0, coins: 0, combo: 1, comboTimer: 0,
@@ -750,8 +800,19 @@
         game.fallY = 1.98 + game.pos.y; game.fallX = 0.1; game.shake = 0.5;
         spawnParticles(new THREE.Vector3(game.pos.x, 1.4, game.pos.z), 18, 0xb45309);
         Sound.crash();
-        document.getElementById('gameover-badge').textContent = reason === 'river' ? 'Rivière !' : reason === 'pit' ? 'Crevasse !' : 'Collision !';
-        document.getElementById('gameover-title').textContent = reason === 'river' ? 'BAIN FORCÉ' : 'CHUTE DE CHEVAL';
+        const badge = document.getElementById('gameover-badge');
+        const title = document.getElementById('gameover-title');
+        const desc = document.getElementById('gameover-desc');
+        if (reason === 'river') {
+          badge.textContent = 'Rivière !'; title.textContent = 'BAIN FORCÉ';
+          desc.textContent = 'Le cheval a glissé dans le cours d’eau.';
+        } else if (reason === 'pit') {
+          badge.textContent = 'Crevasse !'; title.textContent = 'CHUTE DANS LE TROU';
+          desc.textContent = 'Il fallait sauter plus tôt pour franchir la crevasse.';
+        } else {
+          badge.textContent = 'Collision !'; title.textContent = 'CHUTE DE CHEVAL';
+          desc.textContent = 'Zorro a été éjecté de sa selle après avoir heurté un tonneau.';
+        }
       }
 
       function resetGame() {
@@ -761,11 +822,14 @@
         game.pos.set(0, 0, 0); game.velX = 0; game.velY = 0; game.isJumping = false; game.speed = d.baseSpeed; game.shake = 0;
         nextCheckpointScore = 500;
         zorro.rider.position.set(0, 1.98, 0.05); zorro.rider.rotation.set(0, 0, 0);
+        zorro.whipLeft.visible = zorro.whipRight.visible = false;
         [coins, barrels, pits, guards, zorroMarks, particles].forEach(arr => { while (arr.length) scene.remove(arr.pop().mesh); });
         nextSpawnZ = -26;
         document.getElementById('coins-value').textContent = '0';
         document.getElementById('dist-value').textContent = '0 m';
         document.getElementById('combo-badge').classList.remove('active');
+        document.getElementById('checkpoint-banner').classList.remove('show');
+        document.getElementById('zorro-center-z').classList.remove('show');
         updateDashes(0);
       }
 
@@ -802,8 +866,18 @@
         game.touchLastX = null; game.touchSteerX = 0;
       });
 
-      document.getElementById('start-btn').addEventListener('click', () => { Sound.init(); document.getElementById('start-overlay').classList.add('hidden'); resetGame(); });
-      document.getElementById('restart-btn').addEventListener('click', () => { Sound.init(); document.getElementById('gameover-overlay').classList.add('hidden'); document.getElementById('start-overlay').classList.remove('hidden'); });
+      document.getElementById('start-btn').addEventListener('click', () => {
+        Sound.init();
+        document.getElementById('start-overlay').classList.add('hidden');
+        resetGame();
+        setTimeout(() => { document.getElementById('live-hint').style.opacity = '0.25'; }, 5500);
+      });
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        Sound.init();
+        document.getElementById('gameover-overlay').classList.add('hidden');
+        document.getElementById('start-overlay').classList.remove('hidden');
+        game.running = false; game.falling = false; game.over = false;
+      });
       window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
       setDifficulty(currentDiffKey);
@@ -899,7 +973,7 @@
           if (game.fallTime > 1.2 && !game.over) {
             game.over = true;
             document.getElementById('final-coins').textContent = game.coins.toLocaleString('fr-FR');
-            document.getElementById('final-dist').textContent = Math.floor(-game.pos.z) + ' m';
+            document.getElementById('final-dist').textContent = Math.max(0, Math.floor(-game.pos.z)) + ' m';
             document.getElementById('gameover-overlay').classList.remove('hidden');
           }
         } else if (!game.over) {

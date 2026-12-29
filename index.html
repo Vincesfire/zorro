@@ -957,14 +957,12 @@
         };
         const cfg = profiles[character] || profiles.garcia;
 
-        // Légère aura dégradée sans cadre rigide (intégration 2D/3D)
         const aura = ctx.createRadialGradient(128, 175, 24, 128, 185, 148);
         aura.addColorStop(0, 'rgba(254, 243, 199, 0.35)');
         aura.addColorStop(1, 'rgba(254, 243, 199, 0)');
         ctx.fillStyle = aura;
         ctx.fillRect(0, 0, c.width, c.height);
 
-        // Veste bleu roi (style Chronicles)
         ctx.fillStyle = cfg.coat;
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 5;
@@ -977,14 +975,12 @@
         ctx.fill();
         ctx.stroke();
 
-        // Épaulettes à franges rouges
         ctx.fillStyle = cfg.fringe;
         for (let i = 0; i < 6; i++) {
           ctx.fillRect(34 + i * 9, 214, 7, 30);
           ctx.fillRect(169 + i * 9, 214, 7, 30);
         }
 
-        // Col rouge & boutons dorés
         ctx.fillStyle = '#b91c1c';
         ctx.fillRect(104, 206, 48, 22);
         ctx.fillStyle = '#facc15';
@@ -994,7 +990,6 @@
           ctx.fill();
         });
 
-        // Baudrier clair diagonal
         ctx.strokeStyle = cfg.sash;
         ctx.lineWidth = 18;
         ctx.beginPath();
@@ -1002,11 +997,9 @@
         ctx.lineTo(74, 304);
         ctx.stroke();
 
-        // Cou
         ctx.fillStyle = cfg.skin;
         ctx.fillRect(110, 184, 36, 34);
 
-        // Visage stylisé 3D-toon
         ctx.save();
         ctx.translate(128, 156);
         ctx.scale(cfg.roundness, 1);
@@ -1019,7 +1012,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Yeux & sourcils
         ctx.fillStyle = '#18181b';
         ctx.beginPath();
         ctx.arc(110, 152, 5.5, 0, Math.PI * 2);
@@ -1041,7 +1033,6 @@
         ctx.lineTo(135, cfg.stern ? 143 : 139);
         ctx.stroke();
 
-        // Moustache & barbiche (Garcia / Monasterio)
         ctx.fillStyle = cfg.hair;
         ctx.beginPath();
         ctx.ellipse(116, 176, 14, 5, -0.18, 0, Math.PI * 2);
@@ -1062,7 +1053,6 @@
           ctx.fill();
         }
 
-        // Chapeau militaire plat à ruban clair
         ctx.fillStyle = cfg.hat;
         ctx.beginPath();
         ctx.ellipse(128, 118, 86, 14, 0, 0, Math.PI * 2);
@@ -1073,7 +1063,6 @@
         ctx.fillStyle = cfg.band;
         ctx.fillRect(85, 102, 86, 12);
 
-        // Cartouche nom discret en bas
         ctx.fillStyle = 'rgba(28, 25, 23, 0.85)';
         ctx.beginPath();
         ctx.roundRect(36, 294, c.width - 72, 30, 8);
@@ -1136,7 +1125,6 @@
           ctx.closePath();
           ctx.fill();
         } else {
-          // Hacienda / mur adobe californien
           ctx.fillStyle = '#d6a284';
           ctx.fillRect(22, 92, 212, 156);
           ctx.fillStyle = '#9a3412';
@@ -1213,13 +1201,11 @@
         armR.rotation.z = 0.12;
         group.add(armR);
 
-        // Rapière côté gauche
         const rapier = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.012, 1.15, 6), MATS.goldTrim);
         rapier.rotation.x = Math.PI / 2 + 0.35;
         rapier.position.set(-0.46, 0.24, 0.26);
         group.add(rapier);
 
-        // Cape doublée rouge vif au vent (inspiration Chronicles)
         const capeGeo = new THREE.PlaneGeometry(1.55, 1.15, 8, 4);
         capeGeo.rotateX(Math.PI / 2.6);
         const cape = new THREE.Mesh(capeGeo, MATS.zorroCapeInner);
@@ -1373,10 +1359,27 @@
       const zorro = createZorroOnHorse();
 
       // =========================================================================
-      // 5. PISTE POINTILLÉE & DÉCOR HYBRIDE 2D + 3D
+      // 5. CIRCUIT SINUEUX RELATIF (ZORRO & LIGNE CENTRALE TOUJOURS AU MILIEU)
       // =========================================================================
       function getPathCenterX(z) {
-        return Math.sin(z * 0.015) * DIFFICULTIES[currentDiffKey].pathAmpX;
+        const amp = DIFFICULTIES[currentDiffKey].pathAmpX * 2.4;
+        return Math.sin(z * 0.018) * amp + Math.cos(z * 0.0075) * (amp * 0.55);
+      }
+
+      function getPathTangentAngle(z) {
+        const dz = 1.5;
+        const dx = getPathCenterX(z - dz) - getPathCenterX(z);
+        return Math.atan2(dx, dz);
+      }
+
+      function worldToTrackSpace(worldX, worldZ, playerZ) {
+        const dz = worldZ - playerZ;
+        const curveOffset = getPathCenterX(worldZ) - getPathCenterX(playerZ);
+        const bend = Math.pow(Math.min(140, Math.abs(dz)) * 0.045, 2) * Math.sign(curveOffset) * 0.18;
+        return {
+          x: worldX - getPathCenterX(worldZ) + curveOffset + bend,
+          z: worldZ
+        };
       }
 
       const dashes = [];
@@ -1393,11 +1396,12 @@
         for (let i = 0; i < NUM_DASHES; i++) {
           const idx = baseIdx - i + 1;
           const z = idx * DASH_SPACING;
-          const x = getPathCenterX(z);
+          const p0 = worldToTrackSpace(getPathCenterX(z), z, playerZ);
           const nextZ = z - DASH_SPACING;
+          const p1 = worldToTrackSpace(getPathCenterX(nextZ), nextZ, playerZ);
           const m = dashes[i];
-          m.position.set(x, 0.06, z);
-          m.rotation.y = Math.atan2(-(getPathCenterX(nextZ) - x), DASH_SPACING);
+          m.position.set(p0.x, 0.06, p0.z);
+          m.rotation.y = Math.atan2(-(p1.x - p0.x), DASH_SPACING);
         }
       }
 
@@ -1440,7 +1444,7 @@
       }
 
       function rebuildDecor(count) {
-        for (const d of decors) scene.remove(d);
+        for (const d of decors) scene.remove(d.mesh);
         decors.length = 0;
         for (let i = 0; i < count; i++) {
           const side = i % 2 === 0 ? -1 : 1;
@@ -1462,10 +1466,10 @@
             obj = createCactus();
             distX = 11.5 + Math.random() * 8;
           }
-          obj.position.x = side * distX;
-          obj.position.z = -i * (185 / count);
+          const z = -i * (185 / count);
+          obj.position.set(side * distX, obj.position.y || 0, z);
           scene.add(obj);
-          decors.push(obj);
+          decors.push({ mesh: obj, laneOffset: side * distX, z });
         }
       }
       rebuildDecor(initProfile.decorCount);
@@ -1567,7 +1571,6 @@
 
       function spawnSegment(z) {
         const d = DIFFICULTIES[currentDiffKey];
-        const cx = getPathCenterX(z);
 
         if (Math.random() < 0.78) {
           const isCarrotPack = Math.random() < 0.28;
@@ -1576,9 +1579,9 @@
           for (let i = 0; i < count; i++) {
             const cz = z - i * 3.6;
             const m = isCarrotPack ? createCarrotMesh() : new THREE.Mesh(GEOS.coin, MATS.coinMat);
-            m.position.set(getPathCenterX(cz) + offset, 1.35, cz);
+            m.position.set(offset, 1.35, cz);
             scene.add(m);
-            coins.push({ mesh: m, z: cz, collected: false, isCarrot: isCarrotPack });
+            coins.push({ mesh: m, laneOffset: offset, baseY: 1.35, z: cz, collected: false, isCarrot: isCarrotPack });
           }
         }
 
@@ -1588,7 +1591,7 @@
             const isRiver = Math.random() < 0.55;
             const len = 5.4;
             const pitMesh = createPitMesh(isRiver, len);
-            pitMesh.position.set(cx, 0, z - 6);
+            pitMesh.position.set(0, 0, z - 6);
             scene.add(pitMesh);
             pits.push({ mesh: pitMesh, z: z - 6, halfLen: len * 0.46, isRiver, triggered: false, cleared: false });
           } else if (roll < d.pitChance + d.barrelChance) {
@@ -1600,11 +1603,10 @@
                 : [-2.6, -0.9, 0.9, 2.6];
             offsets.forEach((off, idx) => {
               const bz = z - 6 - (pattern === 1 ? (idx % 2) * 1.9 : 0);
-              const bx = getPathCenterX(bz) + off;
               const b = createBarrelMesh();
-              b.position.set(bx, 0, bz);
+              b.position.set(off, 0, bz);
               scene.add(b);
-              barrels.push({ mesh: b, z: bz, hit: false, cleared: false });
+              barrels.push({ mesh: b, laneOffset: off, z: bz, hit: false, cleared: false });
             });
           }
         }
@@ -1612,11 +1614,10 @@
         if (Math.abs(z) > 30 && Math.random() < d.guardChance) {
           const side = Math.random() < 0.5 ? -1 : 1;
           const gz = z - 3;
-          const gx = getPathCenterX(gz) + side * 7.4;
           const guard = createGuardHybrid();
-          guard.group.position.set(gx, 0, gz);
+          guard.group.position.set(side * 7.4, 0, gz);
           scene.add(guard.group);
-          guards.push({ mesh: guard.group, sprite: guard.sprite, x: gx, z: gz, side, whipped: false });
+          guards.push({ mesh: guard.group, sprite: guard.sprite, laneOffset: side * 7.4, z: gz, side, whipped: false });
         }
       }
 
@@ -1830,10 +1831,10 @@
             hitAnyGuard = true;
             g.mesh.visible = false;
             const mark = createZorroMarkMesh();
-            mark.position.set(g.x, 2.2, g.z);
+            mark.position.set(g.laneOffset, 2.2, g.z);
             scene.add(mark);
-            zorroMarks.push({ mesh: mark, z: g.z, life: 1.4 });
-            spawnParticles(new THREE.Vector3(g.x, 1.8, g.z), 12, 'coin');
+            zorroMarks.push({ mesh: mark, laneOffset: g.laneOffset, z: g.z, life: 1.4 });
+            spawnParticles(new THREE.Vector3(g.laneOffset, 1.8, g.z), 12, 'coin');
             addPoints(120 * d.scoreMult);
             Sound.playZorroHit();
           }
@@ -1934,7 +1935,7 @@
         for (let b = 0; b < p.fwBursts; b++) {
           setTimeout(() => {
             const origin = new THREE.Vector3(
-              game.pos.x + (Math.random() - 0.5) * 18,
+              (Math.random() - 0.5) * 18,
               7 + Math.random() * 7,
               game.pos.z - 26 - Math.random() * 14
             );
@@ -2072,7 +2073,7 @@
         game.touchSteerX *= Math.pow(0.02, dt);
 
         game.velX += (ix * 14.0 - game.velX) * Math.min(1, dt * 9.0);
-        game.pos.x = Math.max(-8.0, Math.min(8.0, game.pos.x + game.velX * dt));
+        game.pos.x = Math.max(-7.6, Math.min(7.6, game.pos.x + game.velX * dt));
         game.pos.z -= game.speed * dt;
 
         if (game.whipCooldown > 0) game.whipCooldown -= dt;
@@ -2101,8 +2102,8 @@
         const gallop = time * (game.speed * 0.45);
         const bob = game.isJumping ? 0 : Math.abs(Math.sin(gallop)) * 0.28;
         zorro.root.position.set(game.pos.x, game.pos.y + bob, game.pos.z);
-        zorro.root.rotation.z = -game.velX * 0.035;
-        zorro.root.rotation.y = -game.velX * 0.018;
+        zorro.root.rotation.z = -game.velX * 0.032;
+        zorro.root.rotation.y = -game.velX * 0.016;
 
         if (game.isJumping) {
           zorro.root.rotation.x = Math.max(-0.28, Math.min(0.28, game.velY * 0.025));
@@ -2140,11 +2141,13 @@
 
         for (let i = coins.length - 1; i >= 0; i--) {
           const c = coins[i];
+          const p = worldToTrackSpace(c.laneOffset, c.z, game.pos.z);
+          c.mesh.position.set(p.x, c.baseY, c.z);
           c.mesh.rotation.y = time * 3.5 + i * 0.5;
           if (!c.collected &&
-              Math.abs(c.mesh.position.z - game.pos.z) < 1.9 &&
-              Math.abs(c.mesh.position.x - game.pos.x) < 1.8 &&
-              Math.abs(c.mesh.position.y - (game.pos.y + 1.4)) < 2.3) {
+              Math.abs(c.z - game.pos.z) < 1.9 &&
+              Math.abs(c.laneOffset - game.pos.x) < 1.8 &&
+              Math.abs(c.baseY - (game.pos.y + 1.4)) < 2.3) {
             c.collected = true; c.mesh.visible = false;
             const basePts = c.isCarrot ? 80 : 25;
             const gained = basePts * game.combo * d.scoreMult;
@@ -2161,8 +2164,10 @@
 
         for (let i = barrels.length - 1; i >= 0; i--) {
           const br = barrels[i];
-          const dz = Math.abs(br.mesh.position.z - game.pos.z);
-          const dx = Math.abs(br.mesh.position.x - game.pos.x);
+          const p = worldToTrackSpace(br.laneOffset, br.z, game.pos.z);
+          br.mesh.position.set(p.x, 0, br.z);
+          const dz = Math.abs(br.z - game.pos.z);
+          const dx = Math.abs(br.laneOffset - game.pos.x);
 
           if (!br.hit && dz < 1.45 && dx < 1.15) {
             if (game.pos.y > 1.35) {
@@ -2170,7 +2175,7 @@
                 br.cleared = true;
                 addPoints(50 * d.scoreMult);
                 Sound.playJumpBonus();
-                spawnParticles(new THREE.Vector3(br.mesh.position.x, 1.8, br.mesh.position.z), 8, 'coin');
+                spawnParticles(new THREE.Vector3(p.x, 1.8, br.z), 8, 'coin');
               }
             } else {
               br.hit = true;
@@ -2183,6 +2188,8 @@
 
         for (let i = pits.length - 1; i >= 0; i--) {
           const p = pits[i];
+          const tp = worldToTrackSpace(0, p.z, game.pos.z);
+          p.mesh.position.set(tp.x, 0, p.z);
           const dz = Math.abs(p.z - game.pos.z);
           if (!p.triggered && dz < p.halfLen) {
             if (game.pos.y < 0.75) {
@@ -2200,6 +2207,8 @@
 
         for (let i = guards.length - 1; i >= 0; i--) {
           const g = guards[i];
+          const p = worldToTrackSpace(g.laneOffset, g.z, game.pos.z);
+          g.mesh.position.set(p.x, 0, g.z);
           if (!g.whipped) {
             g.sprite.position.y = 1.65 + Math.sin(time * 5 + i) * 0.14;
             g.sprite.material.rotation = Math.sin(time * 3.5 + i) * 0.05;
@@ -2209,8 +2218,9 @@
 
         for (let i = zorroMarks.length - 1; i >= 0; i--) {
           const zm = zorroMarks[i];
+          const p = worldToTrackSpace(zm.laneOffset, zm.z, game.pos.z);
           zm.life -= dt;
-          zm.mesh.position.y += dt * 1.1;
+          zm.mesh.position.set(p.x, zm.mesh.position.y + dt * 1.1, zm.z);
           if (zm.life <= 0) { scene.remove(zm.mesh); zorroMarks.splice(i, 1); }
         }
 
@@ -2223,23 +2233,29 @@
         const sx = game.shakeTimer > 0 ? (Math.random() - 0.5) * 0.9 : 0;
         const sy = game.shakeTimer > 0 ? (Math.random() - 0.5) * 0.9 : 0;
 
+        const curveAhead = getPathCenterX(game.pos.z - 22) - getPathCenterX(game.pos.z);
+        const targetCamX = game.pos.x * 0.35 + curveAhead * 0.22;
         const targetCamY = game.falling ? 3.8 : (5.4 + game.pos.y * 0.35);
         const targetLookY = game.falling ? 1.1 : (2.0 + game.pos.y * 0.25);
 
-        camera.position.x += (game.pos.x * 0.5 - camera.position.x) * Math.min(1, dt * 8) + sx;
+        camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 7) + sx;
         camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8) + sy;
         camera.position.z = game.pos.z + 9.2;
-        camera.lookAt(game.pos.x * 0.35, targetLookY, game.pos.z - 12);
+        camera.lookAt(game.pos.x * 0.25 + curveAhead * 0.38, targetLookY, game.pos.z - 14);
 
         groundMesh.position.z = game.pos.z - 80;
         groundTex.offset.y = -(game.pos.z - 80) * 0.025;
-        sunGroup.position.set(24, 24, game.pos.z - 155);
+        groundTex.offset.x = -getPathTangentAngle(game.pos.z) * 0.45;
+        sunGroup.position.set(24 - curveAhead * 0.3, 24, game.pos.z - 155);
 
         for (let i = 0; i < decors.length; i++) {
           const d = decors[i];
-          if (d.position.z > game.pos.z + 22) {
-            d.position.z = game.pos.z - 165 - Math.random() * 25;
+          if (d.z > game.pos.z + 22) {
+            d.z = game.pos.z - 165 - Math.random() * 25;
           }
+          const p = worldToTrackSpace(d.laneOffset, d.z, game.pos.z);
+          d.mesh.position.x = p.x;
+          d.mesh.position.z = d.z;
         }
       }
 
@@ -2283,8 +2299,8 @@
           updateFallAnimation(dt, timeSec);
         } else if (!game.over) {
           game.pos.z -= 12 * dt;
-          game.pos.x = getPathCenterX(game.pos.z);
-          zorro.root.position.set(game.pos.x, Math.abs(Math.sin(timeSec * 6)) * 0.22, game.pos.z);
+          game.pos.x = 0;
+          zorro.root.position.set(0, Math.abs(Math.sin(timeSec * 6)) * 0.22, game.pos.z);
           zorro.legs[0].rotation.x = Math.sin(timeSec * 6) * 0.5;
           zorro.legs[1].rotation.x = -Math.sin(timeSec * 6) * 0.5;
           zorro.legs[2].rotation.x = -Math.sin(timeSec * 6) * 0.5;
